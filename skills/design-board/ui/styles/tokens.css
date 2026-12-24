@@ -1,0 +1,10 @@
+/* Цвет значит одно: абрикосовый — ваш ход, сиреневый — агент, песочный — ждём людей. */
+:root {
+  color-scheme: light;
+  --ground: #cbbfe0; --shell: #2b2136; --shell-2: #3d3149; --panel: #f4f0f6; --card: #fff;
+  --ink: #241b2e; --muted: #665b70; --on: #fff; --on-muted: #bfb3cb;
+  --you: #ffa25e; --agent: #a9a2f5; --wait: #ecd9a8;
+  --cover: #6d5b82; --line: #5d4d70; --edge: #d9cfe3; --chip-edge: #cfc4da; --settled: #8b7f97; --focus: #5a4bd8;
+  --danger: #ff7d73; --danger-soft: #ffe0dc; --danger-on: #ffd3cd; --backdrop: #1d1427d9;
+  --r-card: 30px; --r-item: 22px;
+}

@@ -4,14 +4,14 @@
 
 Рисует дизайнер. Агент собирает контекст, предлагает варианты, проверяет макет и разбирает правки. Вся работа идёт в чате с агентом, доска показывает состояние задачи и собранный контекст.
 
-> Статус: скиллы `/design` и `/design-review` и формат файлов готовы, доска пока прототип на вымышленных данных.
+> Статус: готовы скиллы `/design`, `/design-review` и `/design-board`. На настоящих задачах ещё не обкатаны.
 
 ## Установка
 
 Нужен Node.js 18.3+ и агент с поддержкой [Agent Skills](https://agentskills.io), который читает файлы, запускает команды и понимает изображения. Для Claude Code:
 
 ```bash
-npx skills add Andrpre/design-flow --skill design design-review -g -a claude-code -y
+npx skills add Andrpre/design-flow --skill design design-review design-board -g -a claude-code -y
 ```
 
 Проверка кода: `node --test`
@@ -37,7 +37,19 @@ npx skills add Andrpre/design-flow --skill design design-review -g -a claude-cod
 | `skills/design-review/references/reviewer.md` | что проверять и что замечанием не считается |
 | `skills/design-review/scripts/review.mjs` | измерения по снимку и отсев недоказанного |
 
+## Скилл `/design-board`
+
+Открывает в браузере доску с вашими задачами: чей ход, маршрут, результаты этапов с картинками, бриф, материалы и решения. Обновляется сама, ничего не меняет, видна только с вашего компьютера.
+
+| Файл | Что в нём |
+|---|---|
+| `skills/design-board/SKILL.md` | как открыть и закрыть |
+| `skills/design-board/scripts/board.mjs` | читает папку задач и отдаёт страницу |
+| `skills/design-board/ui/` | сама страница, шрифт Geologica (SIL OFL 1.1) |
+
 ## Прототип доски
+
+С него начиналась доска. Пригодится, чтобы посмотреть её вид без установки.
 
 Откройте `prototype/index.html` в браузере. Сборка, сервер и сеть не нужны.
 

@@ -1,10 +1,10 @@
-// Рисунки для примера: три направления и снимок макета. Всё — SVG, внешних картинок нет.
+// Рисунки для примеров. Всё SVG, внешних картинок нет.
 const Art = (() => {
   let n = 0;
   const DISPLAY = "Unbounded, 'Arial Black', sans-serif";
   const SERIF = "'Playfair Display', Georgia, serif";
   const CAPS = "Oswald, 'Arial Narrow', sans-serif";
-  const UI = 'Onest, system-ui, sans-serif';
+  const UI = 'Geologica, system-ui, sans-serif';
   const t = (x, y, s, size, font, fill, extra = '') =>
     `<text x="${x}" y="${y}" font-size="${size}" font-family="${font}" fill="${fill}" ${extra}>${s}</text>`;
   const logo = (fill) =>
@@ -71,28 +71,43 @@ const Art = (() => {
   }
 
   const kinds = { ticket, nights, beam };
-  const tone = { ticket: '#ec4a2e', nights: '#4a3a8f', beam: '#0f5a55' };
   const hero = (k) => kinds[k]('g' + (++n));
-  const svg = (inner, w, h, label, cls = '') =>
-    `<svg class="${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}" preserveAspectRatio="xMidYMid slice">${inner}</svg>`;
 
-  // Снимок страницы. fixed — какие замечания дизайнер уже исправил: рисунок действительно меняется.
-  function page(k, fixed = {}, extra = {}) {
-    const c = tone[k];
-    const step = (x, num, a, b) => `<circle cx="${x + 13}" cy="528" r="13" fill="${c}"/>${t(x + 13, 533, num, 14, UI, '#fff', 'text-anchor="middle" font-weight="700"')}${t(x, 560, a, 13, UI, '#1d1d1b', 'font-weight="600"')}${t(x, 576, b, 13, UI, '#1d1d1b')}`;
-    const xs = fixed.f4 ? [24, 136, 248] : [24, 116, 248];
-    const bh = fixed.f3 ? 48 : 34;
-    return `<rect width="360" height="760" fill="#fff"/><svg width="360" height="480" viewBox="0 0 360 480">${hero(k)}</svg>
-      ${step(xs[0], 1, 'Купите', 'абонемент')}${step(xs[1], 2, 'Выберите', 'сеанс')}${step(xs[2], 3, 'Покажите', 'код')}
-      ${t(24, 634, '2 900 ₽', extra.price ? 38 : 24, UI, '#1d1d1b', 'font-weight="700"')}
-      ${fixed.f1 ? t(336, 628, 'до 31 января', 15, UI, c, 'text-anchor="end" font-weight="600"') : ''}
-      <rect x="24" y="${676 - bh / 2}" width="312" height="${bh}" rx="8" fill="${c}"/>
-      ${t(180, 681, 'Купить абонемент', 15, UI, '#fff', 'text-anchor="middle" font-weight="600"')}
-      ${t(24, 725, 'Действует до 30 апреля. Один сеанс в день,', 13, UI, fixed.f2 ? '#5c5c58' : '#a3a3a0')}
-      ${t(24, 743, 'кроме премьер и ночных показов.', 13, UI, fixed.f2 ? '#5c5c58' : '#a3a3a0')}`;
+  // Экраны выбора мест, 390 × 700. Кресло 26 точек: об этом одно из замечаний.
+  const TAKEN = new Set([3, 4, 13, 14, 15, 24, 25, 33, 41, 42, 43, 44, 52, 53]);
+  function screen(state) {
+    const top = `<rect width="390" height="700" fill="#fbf7f1"/>${t(24, 58, 'Зал 2', 30, UI, '#2d2233', 'font-weight="600"')}${t(24, 86, 'Сегодня, 19:40', 17, UI, '#6b5f70')}`;
+    const curtain = '<path d="M50 132Q195 104 340 132" fill="none" stroke="#2d2233" stroke-width="5" stroke-linecap="round"/>';
+    const seats = (fn) => Array.from({ length: 60 }, (_, i) => {
+      const x = 22 + (i % 10) * 35, y = 176 + Math.floor(i / 10) * 42;
+      return `<rect x="${x}" y="${y}" width="26" height="26" rx="8" fill="${fn(i)}"/>`;
+    }).join('');
+    const cta = (label, fill = '#2d2233', ink = '#fff') => `<rect x="24" y="606" width="342" height="60" rx="20" fill="${fill}"/>${t(195, 643, label, 19, UI, ink, 'text-anchor="middle" font-weight="600"')}`;
+    if (state === 'wait') return top + curtain + seats(() => '#ece5dc') + '<rect x="24" y="478" width="200" height="22" rx="11" fill="#ece5dc"/><rect x="24" y="512" width="130" height="22" rx="11" fill="#ece5dc"/>' + cta('Загружаем зал…', '#ece5dc', '#6b5f70');
+    if (state === 'full') return top + curtain + seats(() => '#ded5ca') + t(24, 498, 'Все места заняты', 24, UI, '#2d2233', 'font-weight="600"') + t(24, 530, 'Есть места на 22:10', 18, UI, '#6b5f70') + cta('Показать 22:10');
+    const mine = [36, 37];
+    return top + curtain + seats((i) => (mine.includes(i) ? '#ef6f4a' : TAKEN.has(i) ? '#ded5ca' : '#a99fe6')) + t(24, 498, 'Ряд 4, места 7 и 8', 24, UI, '#2d2233', 'font-weight="600"') + t(24, 530, 'Два билета', 18, UI, '#6b5f70') + cta('Оплатить 900\u00a0₽');
   }
-  return {
-    direction: (k, label) => svg(hero(k), 360, 480, label, 'art'),
-    page: (k, fixed, extra, label) => svg(page(k, fixed, extra), 360, 760, label, 'art'),
+
+  // Стакан попкорна в трёх манерах: из чего выбирают стиль знаков.
+  function snack(style) {
+    const cup = 'M62 92H138L126 172H74Z', puffs = [[72, 82, 16], [96, 68, 20], [122, 78, 18], [104, 86, 14]];
+    if (style === 'line') return `<rect width="200" height="200" fill="#e9e5ff"/><g fill="#e9e5ff" stroke="#352a4d" stroke-width="6" stroke-linejoin="round">${puffs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}"/>`).join('')}<path d="${cup}"/><path d="M87 94L92 170M113 94L108 170"/></g>`;
+    if (style === 'solid') return `<rect width="200" height="200" fill="#ffa25e"/>${puffs.map(([x, y, r]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff3dd"/>`).join('')}<path d="${cup}" fill="#352a4d"/><path d="M84 92h16v80H90ZM116 92h14l-10 80h-8Z" fill="#fff3dd"/>`;
+    return `<rect width="200" height="200" fill="#352a4d"/><path d="M58 88L64 62L82 70L92 44L112 58L132 50L136 74L146 88Z" fill="#ffd98a"/><path d="M54 96L146 90L128 174L72 168Z" fill="#a9a2f5"/><path d="M80 94L98 93L98 171L86 170Z" fill="#352a4d"/>`;
+  }
+
+  // Баннер 728 × 180. Меняется только дата.
+  const banner = (date) => `<rect width="728" height="180" fill="#0f4a4a"/><path d="M728 10L345 55V180H728Z" fill="#f7e8b9" opacity=".9"/>
+    ${t(32, 82, 'Ночь', 50, CAPS, '#fff6d8', 'font-weight="700"')}${t(32, 140, 'короткого метра', 38, CAPS, '#fff6d8', 'font-weight="700"')}
+    ${t(696, 128, date, 48, CAPS, '#0f4a4a', 'font-weight="700" text-anchor="end"')}`;
+
+  // name: «набор:вариант». Размеры нужны странице, чтобы место под картинку было занято сразу.
+  const SETS = {
+    poster: [360, 480, hero], screen: [390, 700, screen], snack: [200, 200, snack], banner: [728, 180, banner],
+  };
+  return (name, label) => {
+    const [set, variant] = name.split(':'), [w, h, fn] = SETS[set];
+    return `<svg class="art" viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img" aria-label="${label}">${fn(variant)}</svg>`;
   };
 })();

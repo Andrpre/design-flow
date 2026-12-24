@@ -4,18 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Доска дизайн-задачи</title>
-<meta name="claude:search" content="Кликабельный прототип доски задачи для дизайнера: бриф, выбор из трёх направлений, макет, замечания на снимке макета, разбор правок заказчика и передача файлов. Рядом показан сценарий чата с ИИ. Данные вымышленные. Нейтральный серый интерфейс, крупные постеры, похоже на инструмент дизайн-ревью.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Unbounded:wght@500;800&family=Oswald:wght@500;700&family=Playfair+Display:wght@500;700&display=swap">
+<meta name="claude:search" content="Прототип доски для дизайнера: показывает состояние задач, маршрут, результат каждого этапа, собранный контекст и решения. Только просмотр, правки идут через чат с агентом. Четыре вымышленные задачи разных типов. Тёмный корпус на сиреневом фоне, крупные скругления, похоже на дашборд проектов.">
+<meta name="theme-color" content="#cbbfe0">
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-<div class="app" id="app">
-  <nav class="side" id="side" aria-label="Задачи"></nav>
-  <main id="main"></main>
-  <aside class="chat" id="chat" aria-label="Сценарий чата с ИИ"></aside>
+<a class="skip" href="#content">К содержанию задачи</a>
+<div class="shell">
+  <nav class="side" aria-label="Задачи">
+    <p class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="14" cy="20" r="12" fill="#ffa25e"/><path d="M26 8a12 12 0 0 1 0 24 17 17 0 0 0 0-24Z" fill="#a9a2f5"/></svg><span translate="no">design-flow</span></p>
+    <ul id="tasks"></ul>
+    <p class="hint">Доска только показывает. Менять задачу нужно в чате с вашим агентом.</p>
+  </nav>
+  <main id="content" tabindex="-1">
+    <header>
+      <div><h1 id="title"></h1><p id="kind"></p></div>
+      <nav class="tabs" id="tabs" aria-label="Разделы задачи"></nav>
+    </header>
+    <div id="view"></div>
+  </main>
 </div>
-<dialog id="zoom" aria-label="Направление крупно"></dialog>
+<dialog id="zoom" aria-label="Изображение крупно"></dialog>
+<p class="sr" id="live" aria-live="polite"></p>
 <script src="art.js"></script>
 <script src="data.js"></script>
 <script src="app.js"></script>

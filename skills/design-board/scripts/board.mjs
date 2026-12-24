@@ -71,7 +71,7 @@ function result(id, dir, stage) {
   let r; try { r = json(file); } catch (e) { return { error: e.message }; }
   const image = (i) => (obj(i) ? { ...i, from: i.from || 'designer', url: fileUrl(id, dir, i.file, base) } : undefined);
   const blocks = list(r.blocks).map((b) => ({
-    ...b, cols: Array.isArray(b.cols) ? b.cols : [], image: image(b.image),
+    ...b, letterUrl: fileUrl(id, dir, b.letter, base), cols: Array.isArray(b.cols) ? b.cols : [], image: image(b.image),
     items: list(b.items).map((i) => (['gallery', 'compare'].includes(b.type) ? image(i) : b.type === 'files' ? { ...i, url: fileUrl(id, dir, i.file) } : b.type === 'directions' ? { ...i, image: image(i.image), refs: list(i.refs).map(image) } : i)),
   }));
   return { result: { title: r.title, blocks } };

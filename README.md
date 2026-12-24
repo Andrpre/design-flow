@@ -4,21 +4,21 @@
 
 Рисует дизайнер. Агент собирает контекст, предлагает варианты, проверяет макет и разбирает правки. Вся работа идёт в чате с агентом, доска показывает состояние задачи и собранный контекст.
 
-> Статус: готовы скиллы `/design`, `/design-review` и `/design-board`. На настоящих задачах ещё не обкатаны.
+> Статус: готовы скиллы `/design`, `/design-review`, `/design-feedback` и `/design-board`. На настоящих задачах ещё не обкатаны.
 
 ## Установка
 
 Нужен Node.js 18.3+ и агент с поддержкой [Agent Skills](https://agentskills.io), который читает файлы, запускает команды и понимает изображения. Для Claude Code:
 
 ```bash
-npx skills add Andrpre/design-flow --skill design design-review design-board -g -a claude-code -y
+npx skills add Andrpre/design-flow --skill design design-review design-feedback design-board -g -a claude-code -y
 ```
 
 Проверка кода: `node --test`
 
 ## Скилл `/design`
 
-Принимает задачу, собирает материалы, задаёт вопросы, пишет бриф и предлагает маршрут. Дальше ведёт по этапам: подробно описаны направления, проверку делает `/design-review`, остальные этапы кратко.
+Принимает задачу, собирает материалы, задаёт вопросы, пишет бриф и предлагает маршрут. Дальше ведёт по этапам: подробно описаны направления, проверку делает `/design-review`, правки заказчика `/design-feedback`, остальные этапы кратко.
 
 | Файл | Что в нём |
 |---|---|
@@ -36,6 +36,16 @@ npx skills add Andrpre/design-flow --skill design design-review design-board -g 
 | `skills/design-review/SKILL.md` | порядок проверки и разбора ответов |
 | `skills/design-review/references/reviewer.md` | что проверять и что замечанием не считается |
 | `skills/design-review/scripts/review.mjs` | измерения по снимку и отсев недоказанного |
+
+## Скилл `/design-feedback`
+
+Превращает письмо заказчика в список правок: что это значит, сделать, уточнить или не делать. Отмечает споры с брифом, противоречия и новую работу. Решает дизайнер, затем скилл набрасывает ответ заказчику и ведёт следующие круги. Работает и внутри задачи `/design`, и отдельно.
+
+| Файл | Что в нём |
+|---|---|
+| `skills/design-feedback/SKILL.md` | порядок разбора, ответ, следующие круги |
+| `skills/design-feedback/references/parsing.md` | как понимать просьбы и что советовать |
+| `skills/design-feedback/scripts/feedback.mjs` | сверка цитат с письмом, поиск пропущенного, решения |
 
 ## Скилл `/design-board`
 

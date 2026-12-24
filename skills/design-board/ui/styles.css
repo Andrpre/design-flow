@@ -183,6 +183,7 @@ dialog img { width: auto; max-width: 92vw; max-height: 80vh; margin: auto; borde
 [hidden] { display: none !important; }
 .pic { box-shadow: inset 0 0 0 1px #d9cfe3; } .pic img { position: relative; z-index: -1; } .pic { isolation: isolate; }
 .plain .from { min-height: 0; margin: 0; } .gallery article h3 { overflow-wrap: anywhere; }
+.edits li { gap: 6px; padding: 16px 18px 18px; } .edits .top { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .edits .top b { margin-right: 4px; } .edits .top .chip { flex: 0 1 auto; margin: 0; } .edits p { color: var(--muted); } .edits .fix { color: var(--ink); } .edits .proof { font-size: 14px; }
 /* Настоящие данные: ответы, пропажи, длинные слова. */
 body { overflow-wrap: break-word; }
 .group { font-size: 14px; color: var(--on-muted); padding: 16px 12px 4px; }

@@ -40,6 +40,16 @@
   const proof = (f) => (f.basis === 'measured' && f.measure ? `Измерено: ${f.measure.type === 'contrast' ? `контраст ${num(f.measure.value)} : 1, нужно от ${num(f.measure.need)} : 1` : `${num(f.measure.value)}, нужно ${num(f.measure.need)} ${f.measure.unit || ''}`}` : f.req ? `Требование ${f.req}` : f.axis === 'rules' ? 'Правило бренда' : '');
   const settled = (f) => f.fixed === true || (f.answer === 'keep' && f.fixed !== false);
 
+  const DO = { do: 'сделать', ask: 'уточнить', no: 'не делать' };
+  const urgent = (p) => (p.done === true ? 5 : p.done === false ? 1 : { do: 2, ask: 3, no: 4 }[p.verdict] ?? 0); // сверху то, что ждёт дизайнера
+  const edit = (p) => {
+    const st = p.done === true ? ['Сделано', 'on'] : p.done === false ? ['Не сделано', 'hot'] : { do: ['Делаем', ''], ask: ['Уточняем', 'hold'], no: ['Не делаем', ''] }[p.verdict] || ['Ждёт решения', 'hot'];
+    const tags = [{ error: 'Ошибка', new: 'Новая работа', question: 'Вопрос', errand: 'Дело вне макета' }[p.kind], p.req && p.verdict !== 'do' && (/^R\d+$/.test(p.req) ? `Спорит с ${p.req}` : `Спорит: ${p.req}`), p.clash?.length && `Спорит с ${[p.clash].flat().map((c) => String(c).replace(/^P/, '№ ')).join(', ')}`].filter(Boolean);
+    const was = Array.isArray(p.history) ? p.history.at(-1) : null;
+    const line = (a, t) => (t ? `<p>${a}: ${esc(t)}</p>` : '');
+    return `<li><div class="top">${p.id ? `<b>${esc(String(p.id).replace(/^P/, '№ '))}</b>` : ''}${chip(...st)}${tags.map((t) => chip(t)).join('')}</div><h3>«${esc(p.quote)}»</h3>${(Array.isArray(p.also) ? p.also : []).map((q) => line(q?.who || 'И ещё', q?.quote)).join('')}${line('Заказчик ответил', p.answer)}<p>${esc(p.means)}</p>${p.verdict ? line('Почему', p.why || (p.verdict === p.advice ? p.reason : '')) : p.advice ? `<p class="fix">Совет: ${DO[p.advice] || esc(p.advice)}${p.reason ? `. ${esc(p.reason)}` : ''}</p>` : ''}${was?.verdict && !p.verdict ? line('Раньше решили', `${DO[was.verdict]}${was.why || was.reason ? `. ${was.why || was.reason}` : ''}`) : ''}${(p.verdict || p.advice) === 'ask' ? line('Вопрос заказчику', p.question) : ''}${p.who ? `<p class="proof">${esc(p.who)}</p>` : ''}</li>`;
+  };
+
   const VALUE = { yes: ['ok', 'Да'], weak: ['mid', 'Слабо'], no: ['no', 'Нет'], unseen: ['unseen', 'Не видно'] };
   // Новый вид результата — ещё один блок здесь, а не новый экран под тип задачи.
   const BLOCKS = {
@@ -56,13 +66,13 @@
       return `<div class="findings ${!b.image ? 'none' : s && s[0] > s[1] * 1.2 ? 'wide' : ''}">${b.image ? `<div class="pins"><div class="frame">${pic(b.image)}${s ? b.items.map((f, i) => (Number.isFinite(f.x) && Number.isFinite(f.y) ? `<span class="pin ${settled(f) ? 'ok' : ''}" aria-hidden="true" style="left:${f.x}%;top:${f.y}%">${n(f, i)}</span>` : '')).join('') : ''}</div><p class="snap">${esc(b.image.label)}${b.old ? ', прошлая версия' : ''}</p></div>` : ''}
         <ol>${b.items.map((f, i) => `<li data-n="${n(f, i)}" class="${settled(f) ? 'ok' : ''}"><div class="top">${chip(...state(f))}${f.weight === 'major' ? chip('Важно') : ''}</div><h3>${esc(f.title)}</h3><p>${esc(f.text)}</p>${f.fix && !settled(f) ? `<p class="fix">Предлагаю: ${esc(f.fix)}</p>` : ''}${f.why ? `<p>${f.answer === 'later' ? 'Отложено' : 'Почему'}: ${esc(f.why)}</p>` : ''}${proof(f) ? `<p class="proof">${esc(proof(f))}</p>` : ''}</li>`).join('')}</ol></div>`;
     },
-    feedback: (b) => `<ul class="rows">${b.items.map((i) => row(`«${esc(i.quote)}»`, esc(i.means) + (i.why ? `. Почему: ${esc(i.why)}` : ''), { do: chip('Делаем', 'on'), ask: chip('Уточняем', 'hold'), no: chip('Не делаем') }[i.verdict] || chip('Ждёт решения', 'hot'))).join('')}</ul>`,
+    feedback: (b) => `${b.title ? `<h3 class="sub">${b.letterUrl ? link(b.letterUrl, b.title) : esc(b.title)}</h3>` : ''}<ul class="rows edits">${[...b.items].sort((x, y) => urgent(x) - urgent(y)).map(edit).join('')}</ul>`,
     files: (b) => `<ul class="rows">${b.items.map((i) => row(i.url ? link(i.url, i.title) : esc(i.title), esc(i.text), !i.url ? chip('Файла нет', 'hot') : i.ok ? chip('Проверен', 'on') : chip('Не проверен', 'hot'))).join('')}</ul>`,
   };
   const trouble = (title, text) => `<div class="trouble"><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
   const draw = (b) => { try { return BLOCKS[b.type] ? BLOCKS[b.type](b) : trouble('Незнакомый блок', `Доска не умеет показывать «${b.type}». Обновите скилл design-board.`); } catch { return trouble('Блок не получилось показать', 'Попросите агента проверить файлы задачи.'); } };
-  // Свежий снимок первым, прежний с тем же названием ниже.
-  const order = (blocks) => { const shots = blocks.filter((b) => b.type === 'findings'); if (shots.length < 2) return blocks; const names = new Set(), marked = [...shots].reverse().map((b) => { const l = b.image?.label, old = names.has(l); names.add(l); return { ...b, old }; }); return [...marked, ...blocks.filter((b) => b.type !== 'findings')]; };
+  // Свежий снимок и последний круг правок первыми.
+  const order = (blocks) => { const edits = blocks.filter((b) => b.type === 'feedback'); if (edits.length > 1) return [...edits.reverse(), ...blocks.filter((b) => b.type !== 'feedback')]; const shots = blocks.filter((b) => b.type === 'findings'); if (shots.length < 2) return blocks; const names = new Set(), marked = [...shots].reverse().map((b) => { const l = b.image?.label, old = names.has(l); names.add(l); return { ...b, old }; }); return [...marked, ...blocks.filter((b) => b.type !== 'findings')]; };
 
   const stage = (t, i) => {
     const s = t.stages[i];

@@ -90,7 +90,7 @@ const BLOCKS = {
   matrix: { need: { title: str, values: Array.isArray } },
   gallery: { image: true }, compare: { image: true },
   findings: { need: { title: str, text: str, weight: oneOf('major', 'minor') }, may: { answer: oneOf('fix', 'keep', 'later'), axis: oneOf('brief', 'rules', 'access', 'craft'), basis: oneOf('measured', 'seen', 'brief'), fixed: oneOf(true, false), x: pct, y: pct } },
-  feedback: { need: { quote: str, means: str }, may: { verdict: oneOf('do', 'ask', 'no') } },
+  feedback: { need: { quote: str, means: str }, may: { verdict: oneOf('do', 'ask', 'no'), advice: oneOf('do', 'ask', 'no'), kind: oneOf('error', 'change', 'new', 'question', 'errand'), done: oneOf(true, false) } },
   files: { need: { file: str, title: str, ok: (v) => typeof v === 'boolean' } },
 };
 function pct(v) { return typeof v === 'number' && v >= 0 && v <= 100; }
@@ -115,6 +115,7 @@ function resultErrors(taskDir, id) {
     if (!spec) return bad(`${at}: неизвестный тип. Есть: ${Object.keys(BLOCKS).join(', ')}`);
     if (!Array.isArray(b.items) || !b.items.length) return bad(`${at}: пустой items`);
     if (b.type === 'findings' && b.image) image(b.image, at);
+    if (b.type === 'feedback' && b.letter && !isFile(taskDir, path.relative(taskDir, path.resolve(dir, b.letter)))) bad(`${at}: нет письма ${b.letter}`);
     if (b.type === 'compare' && b.items.length !== 2) bad(`${at}: нужны ровно две картинки`);
     b.items.forEach((it, k) => {
       const p = `${at}, пункт ${k + 1}`;
@@ -251,6 +252,7 @@ const COMMANDS = {
     const result = (id) => { const p = path.join(x.dir, 'stages', id, 'result.json'); return fs.existsSync(p) ? read(p) : { blocks: [] }; };
     const tails = [...x.t.questions.filter((q) => q.answer === null).map((q) => `вопрос без ответа: ${q.text}`), ...x.t.sources.filter((s) => s.status === 'waiting').map((s) => `не дождались: ${s.title}`),
       ...result('handoff').blocks.filter((b) => b.type === 'files').flatMap((b) => b.items.filter((f) => !f.ok).map((f) => `файл не проверен: ${f.title}`)),
+      ...result('feedback').blocks.filter((b) => b.type === 'feedback').flatMap((b) => b.items.filter((p) => p.verdict !== 'no' && p.done !== true).map((p) => `${{ do: 'правка не подтверждена', ask: 'не уточнили' }[p.verdict] || 'правка без решения'}: ${p.quote}`)),
       ...result('review').blocks.filter((b) => b.type === 'findings').flatMap((b) => b.items.filter((f) => f.fixed !== true && (f.answer === 'later' || f.answer === 'fix')).map((f) => `${f.answer === 'later' ? 'отложено' : 'не подтверждено исправление'}: ${f.title}`))];
     if (tails.length && !o.anyway) fail(`остались хвосты:\n  ${tails.join('\n  ')}\nРасскажите о них дизайнеру. Согласен закрыть так: close --anyway`);
     x.t.closedAt = new Date().toISOString(); x.t.turn = null; save(x, 'Задача завершена.');

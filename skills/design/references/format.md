@@ -117,14 +117,14 @@
 | `gallery` | экраны, эскизы, форматы | `items: [image]`, `expected?` — сколько всего ждём |
 | `compare` | было и стало | `items: [image, image]` |
 | `findings` | замечания на снимке | `image`, `items: [{ id?, title, text, fix?, axis?, basis?, req?, measure?, x?, y?, weight, answer?, why?, fixed? }]` |
-| `feedback` | правки заказчика | `items: [{ quote, means, verdict?, why? }]` |
+| `feedback` | правки заказчика | `title?`, `letter?`, `items: [{ id?, who?, quote, means, kind?, req?, clash?, advice?, question?, reason?, also?, answer?, history?, verdict?, why?, done? }]` |
 | `files` | что отдаём | `items: [{ file, title, ok, text? }]`, пути от папки задачи |
 
 - `directions.by`: `designer` или `agent`. `verdict`: `chosen`, `partly` (взяли часть) или `rejected`.
 - `matrix`: варианты в столбцах, требования в строках. `unseen` — по схеме или эскизу не видно.
 - `findings.x`, `y`: место на снимке в процентах. `weight`: `major` или `minor`. `answer`: `fix` (правит), `keep` (так задумано) или `later` (временно, вернуться до передачи). `fixed`: подтвердила ли повторная проверка.
 - `findings.axis`: `brief`, `rules`, `access`, `craft`. `basis`: `measured`, `seen`, `brief`. Эти поля пишет скилл `design-review`, у каждого снимка свой блок.
-- `feedback.verdict`: `do`, `ask` или `no`.
+- `feedback`: один блок — один круг правок, `letter` — письмо, путь от папки этапа. `advice` и `reason` — совет агента и почему, `verdict` и `why` — решение дизайнера. Оба: `do`, `ask` или `no`. `kind`: `error` (ошибка в макете), `change`, `new` (новая работа, без совета), `question`, `errand` (дело вне макета). `req` и `clash` — с каким требованием или решением и с какими правками спорит. `also` — кто ещё просит о том же. `answer` — последние слова заказчика об этой правке, `history` — прежние решения по ней. `done`: видна ли она в новом макете или сделано ли дело. Рядом с `blocks` лежат `letters` (разобранные письма) и `skipped` (что осталось без действий). Эти поля пишет скилл `design-feedback`.
 
 ### Картинка
 

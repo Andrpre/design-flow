@@ -192,12 +192,14 @@ const COMMANDS = {
   },
   route() {
     const x = open(); need('stages');
-    const old = Object.fromEntries(x.t.route.stages.map((s) => [s.id, s.status]));
-    const st = o.stages.split(',').map((s) => { const [id, ...n] = s.split(':'); return { id: id.trim(), name: n.join(':').trim() }; });
+    const was = x.t.route, old = Object.fromEntries(was.stages.map((s) => [s.id, s.status]));
+    const st = o.stages.split(/,(?=\s*[a-z0-9-]+\s*:)/).map((s) => { const [id, ...n] = s.split(':'); return { id: id.trim(), name: n.join(':').trim() }; });
     if (st.some((s) => !ID.test(s.id) || !s.name)) fail('этапы пишутся так: "brief:Бриф, handoff:Передача". id латиницей');
     if (new Set(st.map((s) => s.id)).size !== st.length) fail('этапы повторяются');
     if (st.length < 2 || st.at(-1).id !== 'handoff') fail('в маршруте нужен хотя бы один рабочий этап, последним идёт handoff');
-    x.t.route = { approved: false, stages: st.map((s) => ({ ...s, status: old[s.id] || 'next' })) };
+    const renamed = was.approved && st.map((s) => s.id).join() === was.stages.map((s) => s.id).join(); // те же этапы, другие имена: согласие в силе
+    x.t.route = { approved: renamed, stages: st.map((s) => ({ ...s, status: old[s.id] || 'next' })) };
+    if (renamed) return save(x, 'Этапы переименованы, согласие в силе.');
     save(x, `Маршрут предложен: ${st.map((s) => s.name).join(' → ')}. Покажите дизайнеру и дождитесь согласия, затем approve.`);
   },
   approve() {
@@ -248,12 +250,14 @@ const COMMANDS = {
   check() { const { dir, t } = open(), e = check(dir, t); if (e.length) fail(`${e.length} шт.\n  ${e.join('\n  ')}`); console.log('Всё в порядке.'); },
   close() {
     const x = open(), left = x.t.route.stages.filter((s) => s.status !== 'done');
-    if (!x.t.route.stages.length || left.length) fail(`не закончены этапы: ${left.map((s) => s.name).join(', ') || 'маршрута нет'}`);
+    if (!x.t.route.stages.length) fail('маршрута нет');
     const result = (id) => { const p = path.join(x.dir, 'stages', id, 'result.json'); return fs.existsSync(p) ? read(p) : { blocks: [] }; };
     const tails = [...x.t.questions.filter((q) => q.answer === null).map((q) => `вопрос без ответа: ${q.text}`), ...x.t.sources.filter((s) => s.status === 'waiting').map((s) => `не дождались: ${s.title}`),
       ...result('handoff').blocks.filter((b) => b.type === 'files').flatMap((b) => b.items.filter((f) => !f.ok).map((f) => `файл не проверен: ${f.title}`)),
       ...result('feedback').blocks.filter((b) => b.type === 'feedback').flatMap((b) => b.items.filter((p) => p.verdict !== 'no' && p.done !== true).map((p) => `${{ do: 'правка не подтверждена', ask: 'не уточнили' }[p.verdict] || 'правка без решения'}: ${p.quote}`)),
       ...result('review').blocks.filter((b) => b.type === 'findings').flatMap((b) => b.items.filter((f) => f.fixed !== true && (f.answer === 'later' || f.answer === 'fix')).map((f) => `${f.answer === 'later' ? 'отложено' : 'не подтверждено исправление'}: ${f.title}`))];
+    // Всё сразу: чтобы дизайнер услышал о хвостах один раз, а не по очереди.
+    if (left.length) fail(`не закончены этапы: ${left.map((s) => s.name).join(', ')}${tails.length ? `\nЕщё останутся хвосты:\n  ${tails.join('\n  ')}` : ''}`);
     if (tails.length && !o.anyway) fail(`остались хвосты:\n  ${tails.join('\n  ')}\nРасскажите о них дизайнеру. Согласен закрыть так: close --anyway`);
     x.t.closedAt = new Date().toISOString(); x.t.turn = null; save(x, 'Задача завершена.');
   },

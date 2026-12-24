@@ -96,3 +96,26 @@ test('gate --out пишет результат, который принимае�
   assert.match(go([{ ...F, title: 'Новое', y: 90 }]), /Осталось: 1/); // вернувшаяся поломка
   task('close', 't');
 });
+
+test('info видит вылеты и цвет внутри сжатого PDF', () => {
+  const d = tmp(), pt = (mm) => (mm * 72) / 25.4;
+  const pdf = (f, w, h, ops) => fs.writeFileSync(path.join(d, f), Buffer.concat([Buffer.from(`%PDF-1.4\n1 0 obj <</MediaBox [0 0 ${pt(w)} ${pt(h)}]>> endobj\n2 0 obj <<>> stream\n`), zlib.deflateSync(Buffer.from(ops)), Buffer.from('\nendstream endobj')]));
+  pdf('a.pdf', 303, 426, 'q\n0 .5 1 .2 k\nf'); pdf('b.pdf', 297, 420, 'q\n1 0 .5 rg\nf'); pdf('c.pdf', 297, 420, 'q');
+  assert.match(review(d, 'info', 'a.pdf', '--print', '297x420').out, /на 3,0 мм с каждой стороны[\s\S]*цвет внутри: CMYK$/m);
+  assert.match(review(d, 'info', 'b.pdf', '--print', '297x420').out, /вылетов нет[\s\S]*цвет внутри: RGB$/m);
+  assert.match(review(d, 'info', 'c.pdf').out, /прочитать не удалось/);
+});
+
+test('settled убирает отвеченные вопросы и не трогает замечания', () => {
+  const d = tmp(), f = path.join(d, 'r.json');
+  fs.writeFileSync(f, JSON.stringify({ title: 'П', blocks: [{ type: 'findings', items: [] }, { type: 'list', title: 'Решать дизайнеру', items: [] }, { type: 'list', title: 'Не проверено', items: [] }] }));
+  assert.ok(review(d, 'settled', f).ok); assert.deepEqual(JSON.parse(fs.readFileSync(f)).blocks.map((b) => b.title || b.type), ['findings', 'Не проверено']);
+});
+
+test('region предупреждает, если контрастнее текста оказался рисунок', () => {
+  const d = tmp(), W = 100, row = (y) => Buffer.concat([Buffer.from([0]), ...Array.from({ length: W }, (_, x) => Buffer.from(x < 3 ? [0x3c, 0x85, 0x60] : x > 50 && x % 3 === 0 && y > 20 ? [0x4d, 0x6b, 0x5d] : [0x10, 0x24, 0x1c]))]);
+  const chunk = (t, b) => { const o = Buffer.alloc(12 + b.length); o.writeUInt32BE(b.length); o.write(t, 4, 'latin1'); b.copy(o, 8); return o; }, h = Buffer.alloc(13); h.writeUInt32BE(W, 0); h.writeUInt32BE(100, 4); h[8] = 8; h[9] = 2;
+  fs.writeFileSync(path.join(d, 'l.png'), Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), chunk('IHDR', h), chunk('IDAT', zlib.deflateSync(Buffer.concat(Array.from({ length: 100 }, (_, y) => row(y))))), chunk('IEND', Buffer.alloc(0))]));
+  assert.match(review(d, 'region', 'l.png', '0,0,100,100').out, /Внимание[^\n]*#4D6B5D/);
+  png(path.join(d, 'a.png')); assert.doesNotMatch(review(d, 'region', 'a.png', '0,8,100,14').out, /Внимание/);
+});

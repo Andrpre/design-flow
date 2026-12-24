@@ -15,6 +15,7 @@ const HELP = `Использование: node review.mjs <команда>
   gate <findings.json> [--brief F] [--out F] отсеять недоказанное, с --out дописать result.json
   answer <result.json> F2 fix|keep|later [--why Т]   ответ дизайнера
   fixed <result.json> F2 yes|no              итог повторной проверки
+  settled <result.json>                      дизайнер ответил на вопросы о вкусе, убрать их
 
 Области и места задаются в процентах от снимка.`;
 
@@ -89,6 +90,15 @@ function area(img, s) {
 }
 
 /* Сведения о файле */
+function unpack(b) { // сжатые части PDF: там лежат команды рисования и часть свойств
+  const text = []; let size = 0;
+  for (let p = b.indexOf('stream'); p >= 0 && size < 2e7; p = b.indexOf('stream', p + 6)) {
+    if (b.toString('latin1', p - 3, p) === 'end') continue;
+    const from = p + 6 + (b[p + 6] === 13 ? 2 : 1), to = b.indexOf('endstream', from); if (to < 0) break;
+    try { const d = zlib.inflateSync(b.subarray(from, to), { finishFlush: zlib.constants.Z_SYNC_FLUSH, maxOutputLength: 5e6 }); size += d.length; text.push(d.toString('latin1')); } catch { /* картинка или другое сжатие */ }
+  }
+  return `\n${text.join('\n')}`;
+}
 function info(file) {
   const b = load(file), out = [`${path.basename(file)}: ${num((b.length / 1024).toFixed(0))} КБ`];
   const sheet = o.print && (/^(\d+(?:\.\d+)?)[xх×](\d+(?:\.\d+)?)$/i.exec(o.print) || fail('--print: ширина и высота в мм, например 297x420')).slice(1).map(Number);
@@ -104,13 +114,20 @@ function info(file) {
       p += 2 + n;
     }
   } else if (b.toString('latin1', 0, 5) === '%PDF-') {
-    const s = b.toString('latin1'), mm = (v) => num((v * 25.4 / 72).toFixed(1)), box = (k) => { const m = new RegExp(`/${k}\\s*\\[\\s*([-\\d.]+)\\s+([-\\d.]+)\\s+([-\\d.]+)\\s+([-\\d.]+)`).exec(s); return m && m.slice(1).map(Number); };
+    const s = b.toString('latin1') + unpack(b), mm = (v) => num((v * 25.4 / 72).toFixed(1)), box = (k) => { const m = new RegExp(`/${k}\\s*\\[\\s*([-\\d.]+)\\s+([-\\d.]+)\\s+([-\\d.]+)\\s+([-\\d.]+)`).exec(s); return m && m.slice(1).map(Number); };
     const media = box('MediaBox'), trim = box('TrimBox'), bleed = box('BleedBox');
     out.push('PDF');
     if (media) out.push(`лист ${mm(media[2] - media[0])} × ${mm(media[3] - media[1])} мм`); else out.push('размер листа не прочитан: файл сжат, проверьте другим инструментом');
     if (trim) out.push(`обрезной формат ${mm(trim[2] - trim[0])} × ${mm(trim[3] - trim[1])} мм`);
-    if (trim && bleed) out.push(`вылет слева ${mm(trim[0] - bleed[0])} мм, снизу ${mm(trim[1] - bleed[1])} мм`); else out.push('вылеты в файле не обозначены или не прочитаны');
-    out.push('цвет внутри PDF этот скрипт не проверяет');
+    if (trim && bleed) out.push(`вылет слева ${mm(trim[0] - bleed[0])} мм, снизу ${mm(trim[1] - bleed[1])} мм`); else {
+      const over = sheet && media ? [0, 1].map((i) => ((media[i + 2] - media[i]) * 25.4 / 72 - sheet[i]) / 2) : null;
+      if (!over || trim) out.push('вылеты в файле не обозначены');
+      else if (over.every((v) => v > 0.5)) out.push(`лист больше формата на ${num(Math.min(...over).toFixed(1))} мм с каждой стороны: похоже на вылеты, но линия реза в файле не обозначена`);
+      else out.push('вылетов нет: лист не больше формата');
+    }
+    const n = '[-\\d.]+\\s+', has = (k, ops, icc) => new RegExp(`/Device${k}\\b|/N\\s+${icc}\\b[^>]*/Alternate|(?:^|\\s)${ops}(?=\\s)`).test(s);
+    const found = [has('CMYK', `${n.repeat(4)}[kK]`, 4) && 'CMYK', has('RGB', `${n.repeat(3)}(?:rg|RG)`, 3) && 'RGB'].filter(Boolean);
+    out.push(found.length ? `цвет внутри: ${found.join(' и ')}` : 'цвет внутри PDF прочитать не удалось');
   } else if (/<svg[\s>]/i.test(b.toString('utf8', 0, 4096))) {
     const tag = /<svg[^>]*>/i.exec(b.toString('utf8'))[0]; out.push(`SVG, viewBox ${/viewBox="([^"]+)"/i.exec(tag)?.[1] || 'не задан'}`);
   } else out.push('формат не распознан');
@@ -199,10 +216,11 @@ const COMMANDS = {
     const img = decode(args[0]), r = area(img, args[1]), count = new Map();
     for (let y = r.y; y < r.y + r.h; y++) for (let x = r.x; x < r.x + r.w; x++) { const i = (y * img.w + x) * 3, k = (img.px[i] << 16) | (img.px[i + 1] << 8) | img.px[i + 2]; count.set(k, (count.get(k) || 0) + 1); }
     const all = [...count].sort((a, b) => b[1] - a[1]).map(([k, c]) => [[k >> 16, (k >> 8) & 255, k & 255], c / (r.w * r.h)]);
-    const [bg, share] = all[0], fg = all.filter(([, c]) => c >= 0.004).sort((a, b) => ratio(b[0], bg) - ratio(a[0], bg))[0][0];
+    const [bg, share] = all[0], [fg, part] = all.filter(([, c]) => c >= 0.004).sort((a, b) => ratio(b[0], bg) - ratio(a[0], bg))[0];
     if (hex(fg) === hex(bg)) return console.log(`Один цвет ${hex(bg)}: текста в области не видно. Возьмите область теснее.`);
     console.log(`фон ${hex(bg)}, текст ${hex(fg)}, контраст по снимку ${num(down(ratio(fg, bg)))} : 1\nобласть ${r.w} × ${r.h} px`);
-    if (share < 0.4) console.log('Внимание: фон неоднородный, число ненадёжно.');
+    const big = all.filter(([, c]) => c >= 0.02);
+    if (share < 0.4 || big.length > 2 || (all[1][1] > part * 1.5 && all[1][1] >= 0.02)) console.log(`Внимание: фон неоднородный, за текст мог попасть рисунок. Основные цвета: ${big.slice(0, 5).map(([c]) => hex(c)).join(', ')}. Посмотрите фрагмент и посчитайте через contrast.`);
   },
   crop() {
     const img = decode(args[0]), r = area(img, args[1]); if (!args[2]) fail('укажите, куда сохранить');
@@ -230,5 +248,11 @@ const COMMANDS = {
   gate: () => gate(args[0]),
   answer() { if (!['fix', 'keep', 'later'].includes(args[2])) fail('ответ: fix, keep или later'); if (args[2] === 'later' && !o.why) fail('later: укажите в --why, до чего отложено'); mark((f) => { f.answer = args[2]; if (o.why) f.why = o.why; else delete f.why; }); },
   fixed() { if (!['yes', 'no'].includes(args[2])) fail('укажите yes или no'); mark((f) => { f.fixed = args[2] === 'yes'; }); },
+  settled() {
+    let d; try { d = JSON.parse(load(args[0]).toString('utf8')); } catch (e) { fail(`${args[0]}: ${e.message}`); }
+    d.blocks = (d.blocks || []).filter((b) => !(b.type === 'list' && b.title === 'Решать дизайнеру'));
+    if (!d.blocks.length) d.blocks.push({ type: 'list', items: [{ title: 'Замечаний нет' }] });
+    fs.writeFileSync(`${args[0]}.tmp`, JSON.stringify(d, null, 2) + '\n'); fs.renameSync(`${args[0]}.tmp`, args[0]); console.log('Вопросы о вкусе закрыты.');
+  },
 };
 if (!cmd || o.help) console.log(HELP); else if (Object.hasOwn(COMMANDS, cmd)) COMMANDS[cmd](); else fail(`нет команды ${cmd}\n\n${HELP}`);

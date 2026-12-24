@@ -59,6 +59,15 @@ test('смена маршрута хранит пройденное и прос�
   ok('route', T, '--stages', 'brief:Бриф, layout:Макет, handoff:Передача');
   assert.equal(json().route.approved, false);
   assert.deepEqual(json().route.stages.map((s) => s.status), ['done', 'next', 'next']);
+  ok('approve', T); ok('route', T, '--stages', 'brief:Бриф, layout:Афиша, сторис и пост, handoff:Передача');
+  assert.equal(json().route.approved, true); assert.equal(json().route.stages[1].name, 'Афиша, сторис и пост');
+});
+
+test('close называет незаконченное и хвосты сразу', () => {
+  const { ok, no, put, T } = setup();
+  put('brief.md', BRIEF); ok('route', T, '--stages', 'brief:Бриф, handoff:Передача'); ok('approve', T);
+  ok('source', T, '--title', 'Логотип', '--waiting');
+  no(/не закончены этапы: Передача[\s\S]*не дождались: Логотип/, 'close', T, '--anyway');
 });
 
 test('check ловит картинку без происхождения, чужую без источника и пропавший файл', () => {

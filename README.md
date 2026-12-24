@@ -14,7 +14,7 @@
 npx skills add Andrpre/design-flow --skill design design-review design-feedback design-board -g -a claude-code -y
 ```
 
-Для OpenCode замените `claude-code` на `opencode`. Скиллы лягут в `~/.agents/skills`, после установки перезапустите OpenCode. Вызываются так же: `/design`.
+Для OpenCode замените `claude-code` на `opencode`. Скиллы лягут в `~/.agents/skills`, после установки перезапустите OpenCode. В версии 1 скилл вызывается как `/design`, в версии 2 как `@design`.
 
 Проверка кода: `node --test`
 

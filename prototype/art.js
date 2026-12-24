@@ -1,77 +1,45 @@
 // Рисунки для примеров. Всё SVG, внешних картинок нет.
 const Art = (() => {
   let n = 0;
-  const DISPLAY = "Unbounded, 'Arial Black', sans-serif";
-  const SERIF = "'Playfair Display', Georgia, serif";
+  const HAND = 'Caveat, cursive';
   const CAPS = "Oswald, 'Arial Narrow', sans-serif";
   const UI = 'Geologica, system-ui, sans-serif';
   const t = (x, y, s, size, font, fill, extra = '') =>
     `<text x="${x}" y="${y}" font-size="${size}" font-family="${font}" fill="${fill}" ${extra}>${s}</text>`;
-  const logo = (fill) =>
-    `<g fill="none" stroke="${fill}" stroke-width="2"><circle cx="31" cy="31" r="7"/><ellipse cx="31" cy="31" rx="14" ry="5" transform="rotate(-28 31 31)"/></g>` +
-    t(52, 36, 'Орбита', 15, UI, fill, 'font-weight="600"');
-
-  // «Билет»: предложение — это предмет, который хочется оторвать.
-  function ticket() {
-    const shape = 'M0 14a14 14 0 0 1 14-14H200a11 11 0 0 0 22 0H316a14 14 0 0 1 14 14V176a14 14 0 0 1-14 14H222a11 11 0 0 0-22 0H14a14 14 0 0 1-14-14Z';
-    const bars = [0, 5, 8, 15, 19, 25, 28, 36, 41, 45, 52, 56, 63].map((x, i) => `<rect x="${x}" y="0" width="${i % 3 ? 2 : 4}" height="40"/>`).join('');
-    return `<rect width="360" height="480" fill="#ec4a2e"/>
-      <path d="M0 330Q180 270 360 340V480H0Z" fill="#d93c22"/>${logo('#fff4e2')}
-      <g transform="translate(22 128) rotate(-7)">
-        <path d="${shape}" fill="#a82a14" transform="translate(9 13)"/>
-        <path d="${shape}" fill="#fff1d9"/>
-        <path d="M211 20V172" stroke="#ec4a2e" stroke-width="2.5" stroke-dasharray="1 8" stroke-linecap="round"/>
-        ${t(12, 128, '10', 108, DISPLAY, '#ec4a2e', 'font-weight="800" letter-spacing="-7"')}
-        ${t(20, 165, 'фильмов на выбор', 17, UI, '#3a1710', 'font-weight="600"')}
-        ${t(232, 50, '2 900 ₽', 20, UI, '#3a1710', 'font-weight="700"')}
-        ${t(232, 72, 'абонемент', 14, UI, '#3a1710')}
-        <g transform="translate(234 118)" fill="#3a1710">${bars}</g>
-      </g>
-      ${t(22, 408, 'Один билет', 33, DISPLAY, '#fff4e2', 'font-weight="800" letter-spacing="-1.5"')}
-      ${t(22, 446, 'на всю зиму', 33, DISPLAY, '#fff4e2', 'font-weight="800" letter-spacing="-1.5"')}`;
-  }
-
-  // «Десять ночей»: абонемент — это череда вечеров, луна растёт от первого к десятому.
-  function nights(id) {
-    const moon = (cx, cy, r, k) => {
-      const rx = Math.abs(1 - 2 * k) * r, sweep = k > 0.5 ? 1 : 0;
-      return `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#24255f"/>` +
-        (k >= 1 ? `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#ffd98a"/><g fill="#f0bd62"><circle cx="${cx - 7}" cy="${cy - 6}" r="5"/><circle cx="${cx + 8}" cy="${cy + 7}" r="7"/><circle cx="${cx + 7}" cy="${cy - 11}" r="3"/></g>`
-          : `<path d="M${cx} ${cy - r}A${r} ${r} 0 0 1 ${cx} ${cy + r}A${rx} ${r} 0 0 ${sweep} ${cx} ${cy - r}Z" fill="#e9e4ff"/>`);
+  // Эскизы карандашом: нарочно грубые, чтобы их не приняли за готовый макет.
+  const sketch = (k) => {
+    const id = 's' + (++n), w = (x, y, s, size, extra = '') => t(x, y, s, size, HAND, '#3b3644', `stroke="none" font-weight="700" ${extra}`);
+    const scribble = (x, y, len) => `<path d="M${x} ${y}q8-7 15 0t15 0 15 0 15 0${len > 60 ? ' 15 0 15 0' : ''}"/>`;
+    const kinds = {
+      ticket: `<g transform="rotate(-8 150 140)"><path d="M34 84H186q9 13 18 0H268V198H204q-9-13-18 0H34Z"/><path d="M195 98V186" stroke-dasharray="4 8"/>${w(48, 178, '10', 112)}${scribble(214, 116, 40)}<path d="M216 140v36m7-36v36m9-36v36m5-36v36m10-36v36"/></g>${w(40, 262, 'один билет на всю зиму', 28)}`,
+      nights: `${w(34, 62, 'десять ночей', 42)}${Array.from({ length: 10 }, (_, i) => { const x = 50 + (i % 5) * 50, y = i < 5 ? 120 : 184, d = 18 - i * 3.6; return `<circle cx="${x}" cy="${y}" r="18"/>` + (i < 9 ? `<path d="M${x} ${y - 18}Q${x + d * 1.6} ${y} ${x} ${y + 18}"/><path d="M${x - 15} ${y - 6}l${12 + d / 3} -7M${x - 17} ${y + 2}l${15 + d / 3} -9M${x - 14} ${y + 10}l${12 + d / 3} -8" stroke-width="1.5"/>` : `<path d="M${x} ${y - 26}v-7M${x + 25} ${y}h7M${x} ${y + 26}v7M${x + 18} ${y - 18}l5-5M${x + 18} ${y + 18}l5 5"/>`); }).join('')}${scribble(36, 250, 90)}${w(150, 260, 'цена тут?', 27)}`,
+      beam: `<path d="M262 38L24 112M262 50L34 208"/><rect x="258" y="30" width="28" height="24"/><path d="M200 62l-12 20M160 76l-16 34M120 90l-20 44M84 104l-22 50" stroke-width="1.5"/>${w(66, 160, 'свет гаснет', 44)}<path d="M20 262v-26q0-12 12-12h22q12 0 12 12v26M76 262v-26q0-12 12-12h22q12 0 12 12v26M132 262v-26q0-12 12-12h22q12 0 12 12v26M188 262v-26q0-12 12-12h22q12 0 12 12v26M244 262v-26q0-12 12-12h18"/>`,
     };
-    const moons = Array.from({ length: 10 }, (_, i) => {
-      const last = i === 9, x = 44 + (i % 5) * 66, y = i < 5 ? 262 : 340;
-      return moon(last ? 310 : x, last ? 340 : y, last ? 28 : 22, (i + 1) / 10);
-    }).join('');
-    return `<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#15163d"/><stop offset="1" stop-color="#4a3a8f"/></linearGradient></defs>
-      <rect width="360" height="480" fill="url(#${id})"/>${logo('#f3efff')}
-      ${t(24, 118, 'Десять', 60, SERIF, '#f3efff', 'font-weight="700" letter-spacing="-1"')}
-      ${t(24, 178, 'ночей кино', 54, SERIF, '#f3efff', 'font-weight="700" letter-spacing="-1"')}
-      ${moons}
-      <path d="M0 432q50-22 96-10t104-6 160 8v56H0Z" fill="#100f30"/>
-      ${t(24, 460, '10 фильмов · 2 900 ₽', 17, UI, '#ffd98a', 'font-weight="600"')}`;
-  }
+    return `<defs><filter id="${id}" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="2" seed="4"/><feDisplacementMap in="SourceGraphic" scale="5"/></filter></defs>
+      <rect width="300" height="290" fill="#f3ecdd"/><g filter="url(#${id})" fill="none" stroke="#3b3644" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">${kinds[k]}</g>`;
+  };
 
-  // «Свет в зале»: секунда перед началом, когда гаснет свет.
-  function beam(id) {
-    const row = (y, r, gap, fill, shift) => Array.from({ length: 9 }, (_, i) => {
-      const x = i * gap - shift;
-      return `<path d="M${x} ${y + 70}V${y + r}a${r} ${r} 0 0 1 ${r} ${-r}h${gap - 2 * r - 7}a${r} ${r} 0 0 1 ${r} ${r}V${y + 70}Z" fill="${fill}"/>`;
-    }).join('');
-    const dust = [[210, 96], [246, 70], [168, 150], [262, 118], [196, 205], [120, 190], [226, 160], [286, 84]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${1 + (i % 3) * .7}" fill="#fff" opacity=".55"/>`).join('');
-    return `<defs><linearGradient id="${id}" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6d8"/><stop offset="1" stop-color="#5fb7a6" stop-opacity=".35"/></linearGradient></defs>
-      <rect width="360" height="480" fill="#0c2b2c"/>
-      <path d="M336 44L-20 176V372L346 54Z" fill="url(#${id})" opacity=".85"/>${dust}
-      <rect x="326" y="34" width="34" height="28" rx="4" fill="#061718"/><circle cx="330" cy="48" r="9" fill="#fff6d8"/>
-      ${logo('#e8fff6')}
-      ${t(22, 226, 'СВЕТ', 78, CAPS, '#0c2b2c', 'font-weight="700"')}
-      ${t(22, 298, 'ГАСНЕТ', 78, CAPS, '#fff6d8', 'font-weight="700"')}
-      ${t(24, 334, '10 фильмов · 2 900 ₽', 18, UI, '#fff6d8', 'font-weight="600"')}
-      ${row(372, 13, 54, '#10403f', 20)}${row(410, 16, 66, '#082021', 44)}`;
-  }
+  // Референсы: чужие вещи, по которым сверяют настроение.
+  const ref = (k) => ({
+    tram: '<rect width="100" height="100" fill="#b9c4b0"/><g transform="rotate(12 50 50)"><rect x="28" y="12" width="44" height="76" fill="#f0e6cd"/><path d="M34 26h32M34 34h22" stroke="#7a4a3a" stroke-width="3"/><path d="M36 50h28v22H36z" fill="#b5523b"/><path d="M28 80h44" stroke="#7a4a3a" stroke-dasharray="2 3"/></g>',
+    poster: '<rect width="100" height="100" fill="#e2542f"/><circle cx="62" cy="40" r="26" fill="#f6e3bd"/><path d="M0 74L100 58V100H0Z" fill="#26333f"/>',
+    moon: '<rect width="100" height="100" fill="#15182c"/><circle cx="50" cy="50" r="30" fill="#d9d3c4"/><g fill="#b7b09f"><circle cx="40" cy="42" r="7"/><circle cx="60" cy="58" r="9"/><circle cx="58" cy="36" r="4"/></g>',
+    calendar: `<rect width="100" height="100" fill="#efe7da"/>${Array.from({ length: 12 }, (_, i) => `<circle cx="${20 + (i % 4) * 20}" cy="${26 + Math.floor(i / 4) * 24}" r="7" fill="${i % 5 ? '#8a7f9c' : '#e09a4a'}"/>`).join('')}`,
+    hall: '<rect width="100" height="100" fill="#1b2426"/><path d="M18 16H82V46H18Z" fill="#dfe8df"/><path d="M0 100V78q12-12 25 0 12-12 25 0 12-12 25 0 12-12 25 0v22Z" fill="#6b2430"/>',
+    dust: '<rect width="100" height="100" fill="#2a2320"/><path d="M100 0L0 40V92L100 12Z" fill="#e8c98a" opacity=".6"/><g fill="#fff"><circle cx="40" cy="44" r="1.6"/><circle cx="60" cy="32" r="2"/><circle cx="28" cy="60" r="1.4"/><circle cx="74" cy="24" r="1.5"/></g>',
+  }[k]);
 
-  const kinds = { ticket, nights, beam };
-  const hero = (k) => kinds[k]('g' + (++n));
+  // Серые схемы экрана: видно устройство, стиля нет намеренно.
+  const wire = (k) => {
+    const box = (x, y, w, h, f = '#d5d3da', r = 7) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+    const dots = (y0, rn, cn, s, g, x0) => Array.from({ length: rn * cn }, (_, i) => box(x0 + (i % cn) * g, y0 + Math.floor(i / cn) * g, s, s, i % 7 === 3 ? '#e9e8ec' : '#b9b6c1', 4)).join('');
+    const kinds = {
+      map: dots(74, 6, 8, 13, 18, 80) + box(76, 198, 148, 12) + box(76, 218, 80, 10),
+      rows: [0, 1, 2, 3, 4].map((i) => box(76, 70 + i * 32, 148, 25) + box(192, 77 + i * 32, 24, 11, '#a3a0ad', 5)).join(''),
+      pick: box(76, 70, 148, 84, '#b9b6c1', 12) + box(88, 84, 84, 13, '#f7f6f9') + box(88, 104, 56, 10, '#d5d3da') + box(76, 164, 70, 66, '#d5d3da', 12) + box(154, 164, 70, 66, '#d5d3da', 12),
+    };
+    return `<rect width="300" height="290" fill="#eceaf0"/>${box(62, 14, 176, 300, '#fbfafc', 22)}${box(76, 34, 90, 15, '#8f8b9b')}${kinds[k]}${box(76, 244, 148, 28, '#8f8b9b', 10)}`;
+  };
 
   // Экраны выбора мест, 390 × 700. Кресло 26 точек: об этом одно из замечаний.
   const TAKEN = new Set([3, 4, 13, 14, 15, 24, 25, 33, 41, 42, 43, 44, 52, 53]);
@@ -104,7 +72,7 @@ const Art = (() => {
 
   // name: «набор:вариант». Размеры нужны странице, чтобы место под картинку было занято сразу.
   const SETS = {
-    poster: [360, 480, hero], screen: [390, 700, screen], snack: [200, 200, snack], banner: [728, 180, banner],
+    sketch: [300, 290, sketch], ref: [100, 100, ref], wire: [300, 290, wire], screen: [390, 700, screen], snack: [200, 200, snack], banner: [728, 180, banner],
   };
   return (name, label) => {
     const [set, variant] = name.split(':'), [w, h, fn] = SETS[set];

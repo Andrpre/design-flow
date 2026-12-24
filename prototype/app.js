@@ -12,6 +12,9 @@
   // Новый вид результата — ещё один блок здесь, а не новый экран под тип задачи.
   const BLOCKS = {
     list: (b) => rows(b.items),
+    // У каждой картинки подписано, откуда она: эскиз, референс, схема или генератор.
+    directions: (b) => `<div class="gallery dirs">${b.items.map((d) => `<article>${pic(d.image, `${d.name}, ${d.from.toLowerCase()}`)}<p class="from">${esc(d.from)}</p><h3>${esc(d.name)}</h3><p class="by">${esc(d.by)}</p><p>${esc(d.idea)}</p><p class="risk">Риск: ${esc(d.risk[0].toLowerCase() + d.risk.slice(1))}</p>
+      ${d.refs ? `<div class="refs">${d.refs.map(([a, l]) => pic(a, l)).join('')}<p>Референсы. ${esc(d.found)}</p></div>` : ''}</article>`).join('')}</div>`,
     gallery: (b) => `<div class="gallery">${b.items.map(figure).join('')}</div>`,
     slots: (b) => `<div class="gallery four">${b.items.map(figure).join('')}${'<div class="slot"><span>Готовится</span></div>'.repeat(b.total - b.items.length)}</div>`,
     matrix: (b) => `<table class="matrix"><thead><tr><th scope="col">Сверка с брифом</th>${b.cols.map((c) => `<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody>${b.items.map(([r, ...v]) => `<tr><th scope="row">${esc(r)}</th>${v.map((x) => `<td class="${x ? 'ok' : 'mid'}">${x ? 'Да' : 'Слабо'}</td>`).join('')}</tr>`).join('')}</tbody></table>`,

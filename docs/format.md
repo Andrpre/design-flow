@@ -111,18 +111,19 @@
 
 | Блок | Для чего | Поля |
 |---|---|---|
-| `list` | сценарии, ответы, пункты проверки | `items: [{ title, text? }]` |
+| `list` | сценарии, ответы, пункты проверки | `title?`, `items: [{ title, text? }]` |
 | `directions` | идеи на выбор | `items: [{ name, by, idea, risk, image?, refs?, verdict?, why? }]` |
 | `matrix` | сверка вариантов с брифом | `cols: [вариант]`, `items: [{ title: требование, values: ["yes" \| "weak" \| "no" \| "unseen"] }]` |
 | `gallery` | экраны, эскизы, форматы | `items: [image]`, `expected?` — сколько всего ждём |
 | `compare` | было и стало | `items: [image, image]` |
-| `findings` | замечания на снимке | `image`, `items: [{ title, text, req?, x?, y?, weight, answer?, why? }]` |
+| `findings` | замечания на снимке | `image`, `items: [{ id?, title, text, fix?, axis?, basis?, req?, measure?, x?, y?, weight, answer?, why?, fixed? }]` |
 | `feedback` | правки заказчика | `items: [{ quote, means, verdict?, why? }]` |
 | `files` | что отдаём | `items: [{ file, title, ok, text? }]`, пути от папки задачи |
 
 - `directions.by`: `designer` или `agent`. `verdict`: `chosen`, `partly` (взяли часть) или `rejected`.
 - `matrix`: варианты в столбцах, требования в строках. `unseen` — по схеме или эскизу не видно.
-- `findings.x`, `y`: место на снимке в процентах. `weight`: `major` или `minor`. `answer`: `fix` или `keep`.
+- `findings.x`, `y`: место на снимке в процентах. `weight`: `major` или `minor`. `answer`: `fix` (правит), `keep` (так задумано) или `later` (временно, вернуться до передачи). `fixed`: подтвердила ли повторная проверка.
+- `findings.axis`: `brief`, `rules`, `access`, `craft`. `basis`: `measured`, `seen`, `brief`. Эти поля пишет скилл `design-review`, у каждого снимка свой блок.
 - `feedback.verdict`: `do`, `ask` или `no`.
 
 ### Картинка

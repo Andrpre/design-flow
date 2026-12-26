@@ -22,7 +22,7 @@ test.before(() => {
   assert.ok(!board('start', '--root', root).ok); // не рабочая папка
   spawnSync(process.execPath, [at('../skills/design/scripts/task.mjs'), 'init', root]);
   task('new', '--title', 'Задача', '--kind', 'К', '--id', 't');
-  put('tasks/t/brief.md', '## Цель\nЦель\n\n## Требования\n- R1: Раз (предположение)\n\n## Вкус\n### Так\n- Тихо\n### Не так\n- Громко\n');
+  put('tasks/t/brief.md', '## Цель\nЦель\n\n## Замысел\n- Билет\n\n## Требования\n- R1: Раз (предположение)\n\n## Вкус\n### Так\n- Тихо\n### Не так\n- Громко\n');
   put('tasks/t/stages/layout/a b.png', 'x'); put('tasks/t/.secret', 's'); put('tasks/t/export/p.html', '<script>'); put('tasks/t/export/s.svg', '<svg/>');
   put('tasks/t/stages/layout/result.json', JSON.stringify({ title: 'М', blocks: [{ type: 'gallery', items: [{ file: 'a b.png', label: 'А', from: 'designer' }, { file: '../../../../tools.md', label: 'Б', from: 'designer' }] }] }));
   put('tasks/broken/task.json', '{'); fs.symlinkSync(path.join(root, 'tools.md'), path.join(T, 'link.md'));
@@ -34,7 +34,7 @@ test.after(() => { board('stop', '--root', root); });
 test('отдаёт задачи, а битый файл не мешает остальным', async () => {
   const [t, broken] = (await data()).sort((a, b) => !!a.error - !!b.error);
   assert.match(broken.error, /task\.json/);
-  assert.deepEqual(t.brief.reqs, [{ id: 'R1', text: 'Раз', guess: true }]); assert.deepEqual([t.brief.yes, t.brief.no], [['Тихо'], ['Громко']]);
+  assert.deepEqual(t.brief.reqs, [{ id: 'R1', text: 'Раз', guess: true }]); assert.deepEqual([t.brief.yes, t.brief.no], [['Тихо'], ['Громко']]); assert.deepEqual(t.brief.idea, ['Билет']);
   const [a, b] = t.stages[0].result.blocks[0].items; assert.equal((await get(a.url)).body, 'x'); assert.equal(b.url, null); assert.equal(t.cover, a.url);
 });
 

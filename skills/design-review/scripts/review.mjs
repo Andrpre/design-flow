@@ -12,7 +12,8 @@ const HELP = `Использование: node review.mjs <команда>
   region <снимок.png> x,y,w,h                цвета в области и их контраст
   crop <снимок.png> x,y,w,h <куда.png>       вырезать фрагмент крупно
   diff <старый.png> <новый.png>              какие области изменились
-  gate <findings.json> [--brief F] [--out F] отсеять недоказанное, с --out дописать result.json
+  gate <findings.json> [ещё.json] [--brief F] [--out F]
+                                             отсеять недоказанное, с --out дописать result.json
   answer <result.json> F2 fix|keep|later [--why Т]   ответ дизайнера
   fixed <result.json> F2 yes|no              итог повторной проверки
   settled <result.json>                      дизайнер ответил на вопросы о вкусе, убрать их
@@ -135,11 +136,32 @@ function info(file) {
 }
 
 /* Отсев */
-function gate(file) {
+const UX = ['status', 'language', 'exit', 'consistency', 'prevention', 'recall', 'speed', 'focus', 'recovery', 'help', 'load'];
+const FROM = ['designer', 'agent', 'generator'];
+
+// Черновики независимых проверяющих складываются в один. Снимок — путь или { file, from, source }.
+function merge(files, read) {
+  const all = { images: {}, findings: [], questions: [], notSeen: [] };
+  for (const file of files) {
+    const d = read(file), base = path.dirname(path.resolve(file));
+    if (!Array.isArray(d.findings)) fail(`${file}: нужен массив findings`);
+    for (const [label, v] of Object.entries(d.images || {})) {
+      const shot = typeof v === 'string' ? { file: v } : v || {};
+      if (typeof shot.file !== 'string' || !fs.existsSync(path.resolve(base, shot.file))) fail(`снимок «${label}»: нет файла ${shot.file}`);
+      const next = { from: 'designer', ...shot, file: path.resolve(base, shot.file) }, was = all.images[label];
+      if (!FROM.includes(next.from) || (next.from === 'generator' && !next.source)) fail(`снимок «${label}»: from — ${FROM.join(' | ')}, для generator нужен source`);
+      if (was && (was.file !== next.file || was.from !== next.from)) fail(`снимок «${label}» в черновиках разный`);
+      all.images[label] = next;
+    }
+    all.findings.push(...d.findings); all.questions.push(...(d.questions || [])); all.notSeen.push(...(d.notSeen || []));
+  }
+  all.questions = [...new Set(all.questions)]; all.notSeen = [...new Set(all.notSeen)];
+  return all;
+}
+function gate(files) {
   const read = (f) => { try { return JSON.parse(load(f).toString('utf8')); } catch (e) { return fail(`${f}: ${e.message}`); } };
-  const d = read(file), base = path.dirname(path.resolve(file)), images = d.images || {};
-  if (!Array.isArray(d.findings)) fail('нужен массив findings');
-  for (const [k, f] of Object.entries(images)) if (!fs.existsSync(path.resolve(base, f))) fail(`снимок «${k}»: нет файла ${f}`);
+  if (!files.length) fail('укажите файл');
+  const d = merge(files, read), images = d.images;
   const reqs = o.brief ? new Set([...load(o.brief).toString('utf8').matchAll(/^- (R\d+):/gm)].map((m) => m[1])) : null;
   const old = o.out && fs.existsSync(o.out) ? read(o.out) : null;
   const before = (old?.blocks || []).filter((b) => b.type === 'findings').flatMap((b) => b.items.map((i) => ({ ...i, image: b.image?.label })));
@@ -150,8 +172,11 @@ function gate(file) {
     if (!text(f.title) || !text(f.text) || !text(f.fix)) return 'нужны title, text и fix';
     if (!Object.hasOwn(images, f.image)) return `неизвестный снимок «${f.image}»`;
     if (!pct(f.x) || !pct(f.y)) return 'не указано место';
-    if (!['brief', 'rules', 'access', 'craft'].includes(f.axis)) return 'неизвестная ось';
+    if (!['brief', 'rules', 'access', 'craft', 'ux', 'file'].includes(f.axis)) return 'неизвестная ось';
     if (!['major', 'minor'].includes(f.weight)) return 'неизвестная важность';
+    if (f.axis === 'ux' && !UX.includes(f.rule)) return `не назван принцип удобства (rule: ${UX.join(' | ')})`;
+    if (f.axis === 'ux' && !text(f.step)) return 'не сказано, на каком шаге человек споткнётся (step)';
+    if (f.axis === 'file' && !text(f.layer)) return 'не назван слой (layer)';
     if (f.axis === 'brief' && f.basis !== 'brief') return 'замечание по брифу без номера требования';
     if (f.basis === 'brief') { if (!text(f.req)) return 'не указано требование'; if (!reqs) return 'сверка с брифом, а бриф не передан (--brief)'; if (!reqs.has(f.req)) return `в брифе нет ${f.req}`; }
     else if (f.basis === 'measured') {
@@ -168,7 +193,7 @@ function gate(file) {
     const near = (g) => g.image === f.image && g.axis === f.axis && Math.hypot(g.x - f.x, g.y - f.y) < 4;
     // Та же беда: то же требование, то же измерение или тот же заголовок. Просто соседнее место не в счёт.
     const same = (g) => near(g) && g.fixed !== true && (g.title.trim().toLowerCase() === f.title.trim().toLowerCase()
-      || (g.basis === f.basis && (f.basis === 'brief' ? g.req === f.req : f.basis === 'measured' && g.measure?.type === f.measure.type)));
+      || (g.basis === f.basis && (f.basis === 'brief' ? g.req === f.req : f.axis === 'ux' ? g.rule === f.rule : f.axis === 'file' ? g.layer === f.layer : f.basis === 'measured' && g.measure?.type === f.measure.type)));
     const known = before.find(same);
     if (known?.answer === 'keep') return `дизайнер уже ответил: так задумано (${known.id})`;
     if (known) return `уже записано как ${known.id}`;
@@ -188,9 +213,9 @@ function gate(file) {
   const dir = path.dirname(path.resolve(o.out)), blocks = old?.blocks ? [...old.blocks] : [];
   for (const [label, src] of Object.entries(images)) {
     const items = kept.filter((f) => f.image === label).map(({ image, ...f }) => f); if (!items.length) continue;
-    const rel = path.relative(dir, path.resolve(base, src)).split(path.sep).join('/');
+    const rel = path.relative(dir, src.file).split(path.sep).join('/');
     const same = blocks.find((b) => b.type === 'findings' && b.image?.file === rel);
-    if (same) same.items.push(...items); else blocks.push({ type: 'findings', image: { file: rel, label, from: 'designer' }, items });
+    if (same) same.items.push(...items); else blocks.push({ type: 'findings', image: { file: rel, label, from: src.from, ...(src.source && { source: src.source }) }, items });
   }
   // Вопросы копятся, пока дизайнер не ответил; «не проверено» относится к последней проверке.
   const asked = blocks.filter((b) => b.type === 'list' && b.title === 'Решать дизайнеру').flatMap((b) => b.items.map((i) => i.title));
@@ -245,7 +270,7 @@ const COMMANDS = {
     boxes.sort((p, q) => p[1] - q[1] || p[0] - q[0]);
     console.log(`Изменилось областей: ${boxes.length}. Каждую вырежьте через crop из обоих снимков.\n${boxes.map((v) => `  ${v.join(',')}`).join('\n')}`);
   },
-  gate: () => gate(args[0]),
+  gate: () => gate(args),
   answer() { if (!['fix', 'keep', 'later'].includes(args[2])) fail('ответ: fix, keep или later'); if (args[2] === 'later' && !o.why) fail('later: укажите в --why, до чего отложено'); mark((f) => { f.answer = args[2]; if (o.why) f.why = o.why; else delete f.why; }); },
   fixed() { if (!['yes', 'no'].includes(args[2])) fail('укажите yes или no'); mark((f) => { f.fixed = args[2] === 'yes'; }); },
   settled() {

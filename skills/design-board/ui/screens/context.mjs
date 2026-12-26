@@ -2,7 +2,7 @@ import { esc, isWeb } from '../core/html.mjs';
 import { part } from '../core/paint.mjs';
 import { link, requirement, row, rows } from '../parts.mjs';
 
-const EMPTY = { goal: '', reqs: [], yes: [], no: [], limits: [] };
+const EMPTY = { goal: '', idea: [], reqs: [], yes: [], no: [], limits: [] };
 const section = (cls, title, html) => part(cls, 'section', `<h2>${title}</h2>${html}`);
 const plain = (items) => `<ul>${items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`;
 
@@ -20,6 +20,7 @@ export default {
     return { cls: 'context', parts: [
       part('goal', 'section', `<h2>${esc(b.goal || 'Цель ещё не записана')}</h2>`),
       section('reqs', 'Требования', b.reqs.length ? `<ol>${b.reqs.map((r) => `<li data-n="${esc(r.id)}"><span>${requirement(r)}</span></li>`).join('')}</ol>` : '<p>Появятся вместе с брифом.</p>'),
+      b.idea.length && section('', 'Замысел', rows(b.idea.map((x) => row(esc(x), '')).join(''))),
       section('', 'Материалы', rows(materials.map(material).join('') || row('Пока пусто', ''))),
       b.yes.length + b.no.length && part('taste', 'section', `<div><h2>Так</h2>${plain(b.yes)}</div><div><h2>Не так</h2>${plain(b.no)}</div>`),
       waiting.length && section('asks', 'Ждём', waiting.map(([who, what]) => `<p><b>${esc(who)}</b> ${esc(what)}</p>`).join('')),

@@ -61,6 +61,8 @@ test('gate отбрасывает недоказанное и объясняет
     [{ ...F, measure: { ...F.measure, fg: '#000', value: 21 } }, /достаточен/], [{ ...F, measure: undefined }, /нет измерения/],
     [{ ...F, basis: 'seen', text: 'Контраст около 2' }, /измерения нет/], [{ ...F, basis: 'seen', text: 'Сливается с фоном' }, null],
     [{ ...F, axis: 'brief', basis: 'brief', req: 'R1' }, null], [{ ...F, axis: 'brief', basis: 'brief', req: 'R9' }, /в брифе нет R9/], [{ ...F, image: 'Другой' }, /неизвестный снимок/],
+    [{ ...F, axis: 'ux', basis: 'seen' }, /не назван принцип/], [{ ...F, axis: 'ux', basis: 'seen', rule: 'exit' }, /на каком шаге/], [{ ...F, axis: 'ux', basis: 'seen', rule: 'exit', step: 'Оплата' }, null],
+    [{ ...F, axis: 'file', basis: 'seen' }, /не назван слой/], [{ ...F, axis: 'file', basis: 'seen', layer: 'Frame 12' }, null],
     [{ ...F, measure: { type: 'size', value: 48, need: 44, unit: 'px' } }, /не меньше нужного/],
   ];
   for (const [f, re] of cases) {
@@ -95,6 +97,19 @@ test('gate --out пишет результат, который принимае�
   review(d, 'fixed', out, 'F1', 'yes'); review(d, 'fixed', out, 'F3', 'yes');
   assert.match(go([{ ...F, title: 'Новое', y: 90 }]), /Осталось: 1/); // вернувшаяся поломка
   task('close', 't');
+});
+
+test('gate складывает черновики двух проверяющих и помнит, кто сделал макет', () => {
+  const d = tmp(), out = path.join(d, 'r.json'); png(path.join(d, 'a.png')); png(path.join(d, 'b.png'));
+  const put = (f, image, findings, extra) => fs.writeFileSync(path.join(d, f), JSON.stringify({ images: { Экран: image }, findings, ...extra }));
+  const shot = { file: 'a.png', from: 'agent' }, ux = { ...F, title: 'Нет пути назад', axis: 'ux', basis: 'seen', rule: 'exit', step: 'Оплата', measure: undefined };
+  put('1.json', shot, [F], { notSeen: ['Ошибки'] }); put('2.json', shot, [ux], { questions: ['Так задумано?'], notSeen: ['Ошибки', 'Загрузка'] });
+  const r = review(d, 'gate', '1.json', '2.json', '--out', out); assert.ok(r.ok, r.out);
+  const { blocks } = JSON.parse(fs.readFileSync(out, 'utf8'));
+  assert.equal(blocks[0].image.from, 'agent'); assert.deepEqual(blocks[0].items.map((i) => i.axis), ['access', 'ux']); assert.deepEqual(blocks[2].items.map((i) => i.title), ['Ошибки', 'Загрузка']);
+  assert.match(review(d, 'gate', '2.json', '--out', out).out, /уже записано как F2/);
+  put('2.json', 'b.png', []); assert.match(review(d, 'gate', '1.json', '2.json').out, /в черновиках разный/);
+  assert.ok(!review(d, 'gate').ok);
 });
 
 test('info видит вылеты и цвет внутри сжатого PDF', () => {

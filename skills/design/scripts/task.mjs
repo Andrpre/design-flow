@@ -86,10 +86,8 @@ const str = (v) => typeof v === 'string' && v.trim() !== '';
 const oneOf = (...a) => Object.assign((v) => a.includes(v), { hint: a.join(' | ') });
 const BLOCKS = {
   list: { need: { title: str } },
-  directions: { need: { name: str, by: oneOf('designer', 'agent'), idea: str, risk: str }, may: { verdict: oneOf('chosen', 'partly', 'rejected') } },
-  matrix: { need: { title: str, values: Array.isArray } },
   gallery: { image: true }, compare: { image: true },
-  findings: { need: { title: str, text: str, weight: oneOf('major', 'minor') }, may: { answer: oneOf('fix', 'keep', 'later'), axis: oneOf('brief', 'rules', 'access', 'craft'), basis: oneOf('measured', 'seen', 'brief'), fixed: oneOf(true, false), x: pct, y: pct } },
+  findings: { need: { title: str, text: str, weight: oneOf('major', 'minor') }, may: { answer: oneOf('fix', 'keep', 'later'), axis: oneOf('brief', 'rules', 'access', 'craft', 'ux', 'file'), basis: oneOf('measured', 'seen', 'brief'), fixed: oneOf(true, false), x: pct, y: pct } },
   feedback: { need: { quote: str, means: str }, may: { verdict: oneOf('do', 'ask', 'no'), advice: oneOf('do', 'ask', 'no'), kind: oneOf('error', 'change', 'new', 'question', 'errand'), done: oneOf(true, false) } },
   files: { need: { file: str, title: str, ok: (v) => typeof v === 'boolean' } },
 };
@@ -123,11 +121,6 @@ function resultErrors(taskDir, id) {
       if (spec.image) return image(it, p);
       for (const [key, ok] of Object.entries(spec.need)) if (!ok(it[key])) bad(`${p}: поле ${key} ${it[key] === undefined ? 'обязательно' : 'неверно'}${ok.hint ? ` (${ok.hint})` : ''}`);
       for (const [key, ok] of Object.entries(spec.may || {})) if (it[key] !== undefined && !ok(it[key])) bad(`${p}: поле ${key} неверно (${ok.hint})`);
-      if (b.type === 'matrix' && Array.isArray(it.values)) {
-        if (it.values.length !== b.cols?.length) bad(`${p}: значений ${it.values.length}, столбцов ${b.cols?.length ?? 0}`);
-        if (it.values.some((v) => !['yes', 'weak', 'no', 'unseen'].includes(v))) bad(`${p}: значения только yes, weak, no, unseen`);
-      }
-      if (b.type === 'directions') { if (it.image) image(it.image, p); (Array.isArray(it.refs) ? it.refs : []).forEach((x, j) => image(x, `${p}, референс ${j + 1}`)); }
       if (b.type === 'files' && str(it.file) && !isFile(taskDir, it.file)) bad(`${p}: нет файла ${it.file}`);
     });
   });
@@ -153,7 +146,8 @@ const COMMANDS = {
     for (const d of ['brand', 'tasks']) fs.mkdirSync(path.join(dir, d), { recursive: true });
     const put = (f, s) => { if (!fs.existsSync(path.join(dir, f))) fs.writeFileSync(path.join(dir, f), s); };
     put('brand/rules.md', '# Правила бренда\n\nОбщие для всех задач. Пополняются, когда решение повторяется.\n');
-    put('tools.md', '# Инструменты\n\nЕщё не настроены. Всё можно сделать вручную.\n');
+    put('config.md', '# Настройки\n\nЕщё не заполнены. Заполнит /design-setup.\n');
+    put('tools.md', '# Инструменты\n\nЕщё не настроены: заполнит /design-setup. Всё можно сделать вручную.\n');
     write(path.join(dir, 'design-flow.json'), { format: 1 });
     console.log(`Рабочая папка создана: ${dir}`);
   },

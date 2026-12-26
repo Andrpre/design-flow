@@ -27,7 +27,7 @@ function brief(dir) {
   }
   const items = (k) => (p[k] || []).map((l) => l.replace(/^[-*]\s+/, ''));
   return {
-    goal: (p['Цель'] || []).join(' '), yes: items('Вкус/Так'), no: items('Вкус/Не так'), limits: items('Границы'),
+    goal: (p['Цель'] || []).join(' '), idea: items('Замысел'), yes: items('Вкус/Так'), no: items('Вкус/Не так'), limits: items('Границы'),
     reqs: items('Требования').map((l, i) => { const m = /^(R\d+):\s*(.*)$/.exec(l), t = m ? m[2] : l; return { id: m ? m[1] : String(i + 1), text: t.replace(/\s*\(предположение\)\.?$/i, ''), guess: /\(предположение\)\.?$/i.test(t) }; }),
   };
 }
@@ -38,8 +38,8 @@ function result(id, dir, stage) {
   let r; try { r = json(file); } catch (e) { return { error: e.message }; }
   const image = (i) => (obj(i) ? { ...i, from: i.from || 'designer', url: fileUrl(id, dir, i.file, base) } : undefined);
   const blocks = list(r.blocks).map((b) => ({
-    ...b, letterUrl: fileUrl(id, dir, b.letter, base), cols: Array.isArray(b.cols) ? b.cols : [], image: image(b.image),
-    items: list(b.items).map((i) => (['gallery', 'compare'].includes(b.type) ? image(i) : b.type === 'files' ? { ...i, url: fileUrl(id, dir, i.file) } : b.type === 'directions' ? { ...i, image: image(i.image), refs: list(i.refs).map(image) } : i)),
+    ...b, letterUrl: fileUrl(id, dir, b.letter, base), image: image(b.image),
+    items: list(b.items).map((i) => (['gallery', 'compare'].includes(b.type) ? image(i) : b.type === 'files' ? { ...i, url: fileUrl(id, dir, i.file) } : i)),
   }));
   return { result: { title: r.title, blocks } };
 }
@@ -50,7 +50,7 @@ function task(root, id) {
   if (t.format !== 1) return { id, title: t.title, error: `Формат ${t.format} новее, чем эта доска. Обновите скилл design-board.` };
   const stages = list(t.route?.stages).map((s) => ({ id: String(s.id), name: s.name || s.id, status: s.status, ...result(id, dir, String(s.id)) }));
   // Обложка: последняя работа дизайнера или агента, не референс.
-  const shots = stages.flatMap((s) => (s.result?.blocks || []).flatMap((b) => [b.image, ...b.items.flatMap((i) => (i.url && i.from ? [i] : i.image && i.verdict !== 'rejected' ? [i.image] : []))])).filter((i) => i?.url && i.from !== 'reference');
+  const shots = stages.flatMap((s) => (s.result?.blocks || []).flatMap((b) => [b.image, ...b.items.filter((i) => i.url && i.from)])).filter((i) => i?.url && i.from !== 'reference');
   return {
     id, title: t.title, kind: t.kind, turn: obj(t.turn) ? t.turn : null, approved: t.route?.approved === true, closedAt: t.closedAt || null, updatedAt: t.updatedAt || '',
     cover: shots.at(-1)?.url || null, stages, brief: brief(dir), questions: list(t.questions), decisions: list(t.decisions),

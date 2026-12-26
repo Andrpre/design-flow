@@ -2,15 +2,13 @@
 // Модуль блока: { render(block) → разметка, arrange?(blocks) → блоки этого типа в нужном порядке }.
 import { trouble } from '../parts.mjs';
 import compare from './compare.mjs';
-import directions from './directions.mjs';
 import feedback from './feedback.mjs';
 import files from './files.mjs';
 import findings from './findings.mjs';
 import gallery from './gallery.mjs';
 import list from './list.mjs';
-import matrix from './matrix.mjs';
 
-export const BLOCKS = { list, directions, matrix, gallery, compare, findings, feedback, files };
+export const BLOCKS = { list, gallery, compare, findings, feedback, files };
 const known = (type) => Object.hasOwn(BLOCKS, type ?? '');
 
 function draw(block) {

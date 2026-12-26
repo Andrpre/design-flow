@@ -2,7 +2,7 @@
 import { esc, isWeb } from './core/html.mjs';
 import { sizeOf } from './core/images.mjs';
 
-const FROM = { designer: 'Дизайнер', agent: 'Черновик агента', reference: 'Референс', generator: 'Генератор' };
+const FROM = { designer: 'Дизайнер', agent: 'Сделал агент', reference: 'Референс', generator: 'Генератор' };
 
 export const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
 /** kind: on — решено, hot — ждёт дизайнера, hold — отложено, пусто — остальное. */

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { BLOCKS, drawBlocks } from '../skills/design-board/ui/blocks/index.mjs';
+import { RULES } from '../skills/design-board/ui/blocks/findings.mjs';
 import { SCREENS, screenBy } from '../skills/design-board/ui/screens/index.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
@@ -22,6 +23,12 @@ test('каждый блок рисуется и не пропускает чуж
     const html = drawBlocks([{ type, title: EVIL, letterUrl: EVIL, cols: [EVIL], image: pic, items: [item] }]);
     assert.doesNotMatch(html, /class="trouble"/, type); assert.match(html, /&lt;img/, type); assert.doesNotMatch(html, /<img src=x/, type);
   }
+});
+
+test('принципы удобства совпадают в отсеве, на доске и в инструкции', () => {
+  const keys = Object.keys(RULES).sort(), names = (s) => [...s.matchAll(/'(\w+)'/g)].map((m) => m[1]).sort();
+  assert.deepEqual(names(/const UX = \[(.*?)\]/.exec(read('skills/design-review/scripts/review.mjs'))[1]), keys);
+  assert.deepEqual([...read('skills/design-review/references/ux.md').matchAll(/^\| `(\w+)` \|/gm)].map((m) => m[1]).sort(), keys);
 });
 
 test('незнакомый и сломанный блок не роняют этап', () => {

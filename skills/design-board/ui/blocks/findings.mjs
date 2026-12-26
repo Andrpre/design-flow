@@ -7,12 +7,23 @@ const state = (f) => (f.fixed === true ? ['Исправлено', 'on'] : f.fixe
 const settled = (f) => f.fixed === true || (f.answer === 'keep' && f.fixed !== false);
 const number = (f, i) => /^F(\d+)$/.exec(f.id)?.[1] || i + 1;
 
+// Принципы проверки удобства. Те же ключи проверяет review.mjs.
+export const RULES = {
+  status: 'видно, что происходит', language: 'говорит языком человека', exit: 'можно отменить и вернуться', consistency: 'одинаковое выглядит одинаково',
+  prevention: 'предупреждает ошибки', recall: 'не заставляет помнить', speed: 'быстро для опытных', focus: 'ничего лишнего',
+  recovery: 'помогает исправить ошибку', help: 'подсказка там, где нужна', load: 'не перегружает выбором',
+};
+
 function proof(f) {
+  const norm = f.norm ? `. ${f.norm}` : '';
   if (f.basis === 'measured' && f.measure) {
     const { type, value, need, unit } = f.measure;
-    return `Измерено: ${type === 'contrast' ? `контраст ${num(value)} : 1, нужно от ${num(need)} : 1` : `${num(value)}, нужно ${num(need)} ${unit || ''}`}`;
+    return `Измерено: ${type === 'contrast' ? `контраст ${num(value)} : 1, нужно от ${num(need)} : 1` : `${num(value)}, нужно ${num(need)} ${unit || ''}`}${norm}`;
   }
-  return f.req ? `Требование ${f.req}` : f.axis === 'rules' ? 'Правило бренда' : '';
+  if (f.req) return `Требование ${f.req}`;
+  if (f.axis === 'ux') return [Object.hasOwn(RULES, f.rule ?? '') && `Удобство: ${RULES[f.rule]}`, f.step && `Где споткнётся: ${f.step}`].filter(Boolean).join('. ');
+  if (f.axis === 'file') return f.layer ? `Слой: ${f.layer}` : '';
+  return f.axis === 'rules' ? 'Правило бренда' : f.norm || '';
 }
 
 const pin = (f, i) => (Number.isFinite(f.x) && Number.isFinite(f.y) ? `<span class="pin ${settled(f) ? 'ok' : ''}" aria-hidden="true" style="left:${f.x}%;top:${f.y}%">${number(f, i)}</span>` : '');

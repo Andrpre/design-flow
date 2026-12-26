@@ -49,6 +49,14 @@ function leftovers(src, ws, used) { // целые фразы и куски от 
   return out;
 }
 
+/* Строка с именем автора («Марина (маркетинг):», «[24.12, 10:15] Игорь:») — не просьба. Имена берём из разбора: так «Поменяйте дату:» не потеряется. */
+function signed(src, ws, used, names) {
+  for (const name of new Set(names.filter(str).map((s) => s.trim()))) {
+    const re = new RegExp(`^[ \\t]*(?:\\[[^\\]\\n]*\\][ \\t]*)?${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[ \\t]*(?:\\([^)\\n]*\\))?[ \\t]*:`, 'gimu');
+    for (const m of src.matchAll(re)) ws.forEach((w, i) => { if (w.at >= m.index && w.end <= m.index + m[0].length) used[i] = true; });
+  }
+}
+
 function gate() {
   const file = args[0], d = json(file), e = []; if (!o.out) fail('укажите --out');
   if (!str(d.letter) || !str(d.title)) fail('нужны letter и title');
@@ -71,7 +79,7 @@ function gate() {
     if (i.req !== undefined && !str(i.req)) e.push(`${at}: req — номер требования или короткое описание`);
     if (/^R\d+$/.test(i.req)) { if (!reqs) e.push(`${at}: спорит с ${i.req}, а бриф не передан (--brief)`); else if (!reqs.has(i.req)) e.push(`${at}: в брифе нет ${i.req}`); }
   };
-  items.forEach((i, n) => { const at = `пункт ${n + 1}`; quote(i?.quote, at); if (!i) return; advice(i, at); (Array.isArray(i.also) ? i.also : []).forEach((q) => quote(q?.quote, at)); if (!KIND.includes(i.kind)) e.push(`${at}: вид просьбы бывает ${KIND.join(', ')}`); });
+  items.forEach((i, n) => { const at = `пункт ${n + 1}`; quote(i?.quote, at); if (!i) return; advice(i, at); for (const k of ['also', 'against']) (Array.isArray(i[k]) ? i[k] : []).forEach((q) => quote(q?.quote, at)); if (i.against?.length && i.advice === 'do') e.push(`${at}: заказчики не согласны между собой, а совет «сделать». Нужен ask или no`); if (!KIND.includes(i.kind)) e.push(`${at}: вид просьбы бывает ${KIND.join(', ')}`); });
   answers.forEach((a, n) => { const at = `ответ ${n + 1}`; quote(a?.quote, at); if (!a) return; const was = before.find((p) => p.id === a.id); advice(a, at, was?.kind); if (!was) e.push(`${at}: нет прежней правки ${a.id}`); });
   if (new Set(answers.map((a) => a?.id)).size !== answers.length) e.push('ответы: одна правка указана дважды');
   liked.forEach((q, n) => quote(q, `похвала ${n + 1}`));
@@ -80,6 +88,7 @@ function gate() {
   let n = Math.max(0, ...before.map((p) => +(/^P(\d+)$/.exec(p.id)?.[1] || 0)));
   const fresh = items.map((i) => ({ id: `P${++n}`, ...i }));
   fresh.forEach((i, k) => { if (i.clash === undefined) return; i.clash = (Array.isArray(i.clash) ? i.clash : [i.clash]).map((c) => (c !== k + 1 && fresh[c - 1]?.id) || (e.push(`пункт ${k + 1}: спорит с ${c}, но такого пункта нет`), null)); });
+  signed(src, ws, used, [...items.flatMap((i) => [i, ...[i?.also, i?.against].filter(Array.isArray).flat()]), ...answers, ...skip].map((x) => x?.who));
   const lost = leftovers(src, ws, used); if (lost.length) e.push(`не разобрано:\n${lost.map((l) => `    «${l}»`).join('\n')}`);
   if (e.length) fail(`разбор не записан\n  ${e.join('\n  ')}`);
   // Спор взаимный: отметить его у обеих правок.
@@ -102,7 +111,7 @@ function list() {
   const d = json(cmd === 'gate' ? o.out : args[0]);
   for (const b of rounds(d)) {
     console.log(`\n${b.title}`);
-    for (const p of b.items) console.log(`  ${p.id} [${state(p)}] ${p.who ? `${p.who}: ` : ''}«${p.quote}»${p.answer ? `, затем: «${p.answer}»` : ''} → ${p.means}${against(p)}${p.clash ? ` | спорит с ${p.clash.join(', ')}` : ''}${p.kind === 'new' ? ' | новая работа' : p.kind === 'errand' ? ' | дело вне макета' : ''}${(p.verdict || p.advice) === 'ask' && p.question ? ` | вопрос: ${p.question}` : ''}${p.why ? ` | дизайнер: ${p.why}` : p.reason ? ` | ${p.reason}` : ''}${past(p)}${(p.also || []).map((q) => ` | также ${q.who || ''}: «${q.quote}»`).join('')}`);
+    for (const p of b.items) console.log(`  ${p.id} [${state(p)}] ${p.who ? `${p.who}: ` : ''}«${p.quote}»${p.answer ? `, затем: «${p.answer}»` : ''} → ${p.means}${against(p)}${p.clash ? ` | спорит с ${p.clash.join(', ')}` : ''}${p.kind === 'new' ? ' | новая работа' : p.kind === 'errand' ? ' | дело вне макета' : ''}${(p.verdict || p.advice) === 'ask' && p.question ? ` | вопрос: ${p.question}` : ''}${p.why ? ` | дизайнер: ${p.why}` : p.reason ? ` | ${p.reason}` : ''}${past(p)}${(p.also || []).map((q) => ` | также ${q.who || ''}: «${q.quote}»`).join('')}${(p.against || []).map((q) => ` | ПРОТИВ ${q.who || ''}: «${q.quote}»`).join('')}`);
   }
   if (d.skipped?.length) console.log(`\nБез действий: ${d.skipped.map((s) => `«${s.quote}» (${s.why})`).join('; ')}`);
 }

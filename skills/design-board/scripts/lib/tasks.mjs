@@ -27,7 +27,7 @@ function brief(dir) {
   }
   const items = (k) => (p[k] || []).map((l) => l.replace(/^[-*]\s+/, ''));
   return {
-    goal: (p['Цель'] || []).join(' '), idea: items('Замысел'), yes: items('Вкус/Так'), no: items('Вкус/Не так'), limits: items('Границы'),
+    goal: (p['Цель'] || []).join(' '), idea: items('Замысел'), scene: items('Ситуация'), verify: items('Проверить'), success: items('Как поймём, что получилось'), deal: items('Договорённости'), yes: items('Вкус/Так'), no: items('Вкус/Не так'), limits: items('Границы'),
     reqs: items('Требования').map((l, i) => { const m = /^(R\d+):\s*(.*)$/.exec(l), t = m ? m[2] : l; return { id: m ? m[1] : String(i + 1), text: t.replace(/\s*\(предположение\)\.?$/i, ''), guess: /\(предположение\)\.?$/i.test(t) }; }),
   };
 }

@@ -48,8 +48,12 @@ npx skills add Andrpre/design-flow --skill '*' -g -a claude-code -y
 |---|---|
 | [`docs/format.md`](docs/format.md) | формат папки задачи |
 | `skills/design-task/SKILL.md` | порядок работы агента |
-| `skills/design-task/references/` | этапы, память бренда, копия формата |
+| `skills/design-task/references/brief.md` | какие вопросы задавать и как писать бриф |
+| `skills/design-task/references/spec.md` | описание для разработки |
+| `skills/design-task/references/` | ещё там: этапы, мелкая правка, закрытие и архив, память бренда, копия формата |
 | `skills/design-task/scripts/task.mjs` | состояние задачи и проверка файлов |
+
+Бриф переделан из `shape` проекта [Impeccable](https://github.com/pbakaus/impeccable), © Paul Bakaus, [Apache 2.0](skills/design-task/LICENSE-impeccable.txt). Описание для разработки — из `design-handoff` проекта [knowledge-work-plugins](https://github.com/anthropics/knowledge-work-plugins), Anthropic, [Apache 2.0](skills/design-task/LICENSE-knowledge-work-plugins.txt).
 
 **Память бренда.** Дизайн-система, правила и особенности компании хранятся отдельно от задач и подхватываются в каждой новой. Решение пригодится не только здесь — агент предложит его запомнить, проверка потом сверит с ним макет. Компаний может быть несколько, между собой они не смешиваются.
 
@@ -82,13 +86,16 @@ npx skills add Andrpre/design-flow --skill '*' -g -a claude-code -y
 
 ## Скилл `/design-feedback`
 
-Превращает письмо заказчика в список правок: что это значит, сделать, уточнить или не делать. Отмечает споры с брифом, противоречия и новую работу. Решает дизайнер, затем скилл набрасывает ответ заказчику и ведёт следующие круги. Работает и внутри задачи `/design-task`, и отдельно.
+Превращает письмо заказчика в список правок: что это значит, сделать, уточнить или не делать. Отмечает споры с брифом, противоречия и новую работу. Сразу набрасывает ответ заказчику, помнит, о скольких кругах правок договорились. Решает дизайнер. Работает и внутри задачи `/design-task`, и отдельно.
 
 | Файл | Что в нём |
 |---|---|
 | `skills/design-feedback/SKILL.md` | порядок разбора, ответ, следующие круги |
 | `skills/design-feedback/references/parsing.md` | как понимать просьбы и что советовать |
+| `skills/design-feedback/references/letters.md` | заготовки писем: новая работа, лишний круг, просьба собрать замечания |
 | `skills/design-feedback/scripts/feedback.mjs` | сверка цитат с письмом, поиск пропущенного, решения |
+
+Заготовки писем и таблица размытых слов переделаны из `client-revisions` проекта [freelance-motion-skills](https://github.com/iart-ai/freelance-motion-skills), © iart.ai, [MIT](skills/design-feedback/LICENSE-freelance-motion-skills.txt).
 
 ## Скилл `/design-board`
 

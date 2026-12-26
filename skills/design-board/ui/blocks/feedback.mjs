@@ -24,7 +24,7 @@ function before(p) {
   return was?.verdict && !p.verdict ? line('Раньше решили', `${DO[was.verdict]}${why ? `. ${why}` : ''}`) : '';
 }
 
-const edit = (p) => `<li><div class="top">${p.id ? `<b>${esc(number(p.id))}</b>` : ''}${chip(...state(p))}${tags(p)}</div><h3>«${esc(p.quote)}»</h3>${(Array.isArray(p.also) ? p.also : []).map((q) => line(esc(q?.who || 'И ещё'), q?.quote)).join('')}${line('Заказчик ответил', p.answer)}<p>${esc(p.means)}</p>${reason(p)}${before(p)}${(p.verdict || p.advice) === 'ask' ? line('Вопрос заказчику', p.question) : ''}${p.who ? `<p class="proof">${esc(p.who)}</p>` : ''}</li>`;
+const edit = (p) => `<li><div class="top">${p.id ? `<b>${esc(number(p.id))}</b>` : ''}${chip(...state(p))}${tags(p)}</div><h3>«${esc(p.quote)}»</h3>${(Array.isArray(p.also) ? p.also : []).map((q) => line(esc(q?.who || 'И ещё'), q?.quote)).join('')}${(Array.isArray(p.against) ? p.against : []).map((q) => line(`Против${q?.who ? `, ${esc(q.who)}` : ''}`, q?.quote)).join('')}${line('Заказчик ответил', p.answer)}<p>${esc(p.means)}</p>${reason(p)}${before(p)}${(p.verdict || p.advice) === 'ask' ? line('Вопрос заказчику', p.question) : ''}${p.who ? `<p class="proof">${esc(p.who)}</p>` : ''}</li>`;
 
 export default {
   render: (b) => `${b.title ? subtitle(b.letterUrl ? link(b.letterUrl, b.title) : esc(b.title)) : ''}${rows([...b.items].sort((x, y) => urgency(x) - urgency(y)).map(edit).join(''), 'edits')}`,

@@ -34,6 +34,14 @@ test('спор отмечается у обеих правок, многоточ
   assert.ok(gate(x, '--brief', 'brief.md').ok); assert.deepEqual(res().blocks[0].items.map((i) => i.clash), [['P3'], undefined, ['P1']]);
 });
 
+test('имена авторов не считаются просьбами, похвала против просьбы — один пункт', () => {
+  const { d, gate, res } = setup(); fs.writeFileSync(path.join(d, 'l.md'), 'Марина (маркетинг):\nЦвет огонь\n\n[24.12, 10:15] Игорь: Давайте синий\n\nПоменяйте дату:\n15 марта');
+  const x = { letter: 'l.md', title: 'Круг 1', items: [item('Давайте синий', { who: 'Игорь', advice: 'ask', question: 'Жёлтый или синий?', against: [{ who: 'Марина', quote: 'Цвет огонь' }] }), item('15 марта')] };
+  const lost = gate(x); assert.ok(!lost.ok); assert.match(lost.out, /«Поменяйте дату»/); assert.doesNotMatch(lost.out, /«[^»]*(Марина|Игорь)/);
+  x.items[1].quote = 'Поменяйте дату: 15 марта'; const r = gate(x); assert.ok(r.ok, r.out); assert.match(r.out, /ПРОТИВ Марина: «Цвет огонь»/); assert.equal(res().blocks[0].items.length, 2);
+  x.items[0].advice = 'do'; fs.rmSync(path.join(d, 'r.json')); assert.match(gate(x).out, /не согласны между собой/);
+});
+
 test('решения, проверка макета и второй круг', () => {
   const { d, gate, res } = setup(); gate(DRAFT);
   assert.match(fb(d, 'decide', 'r.json', 'P1', 'no', '--why', 'Спорит с датой').out, /Без решения: P2, P3/); assert.match(fb(d, 'decide', 'r.json', 'rest', 'advice').out, /Решено всё/);

@@ -23,7 +23,7 @@ const EMPTY = { now: 'Этап начат. Результат появится �
 function stage(t) {
   const s = t.stages[openStage(t)];
   if (!s) return soon('Маршрута пока нет', 'Агент предложит его, когда соберёт бриф.');
-  if (s.id === 'brief' && t.brief?.goal) return `<h2>${esc(t.brief.goal)}</h2>${rows(t.brief.reqs.map((r) => row(esc(r.id), requirement(r))).join(''))}`;
+  if (s.id === 'brief' && t.brief?.goal) return `<h2>${esc(t.brief.goal)}</h2>${rows([...(t.brief.verify || []).map((x) => row('Проверьте', esc(x))), ...t.brief.reqs.map((r) => row(esc(r.id), requirement(r)))].join(''))}`;
   if (s.error) return `<h2>${esc(s.name)}</h2>${trouble('Файл результата не читается', `${s.error}. Попросите агента проверить задачу.`)}`;
   if (!s.result) return soon(s.name, EMPTY[s.status] || 'До этого этапа ещё не дошли.');
   return `<h2>${esc(s.result.title || s.name)}</h2>${s.status === 'next' ? '<p class="was">Этап сейчас не открыт. Это результат, записанный раньше.</p>' : ''}${drawBlocks(s.result.blocks)}`;

@@ -145,6 +145,8 @@ const BLOCKS = {
   findings: { need: { title: str, text: str, weight: oneOf('major', 'minor') }, may: { answer: oneOf('fix', 'keep', 'later'), axis: oneOf('brief', 'rules', 'access', 'craft', 'ux', 'file'), basis: oneOf('measured', 'seen', 'brief'), fixed: oneOf(true, false), x: pct, y: pct } },
   feedback: { need: { quote: str, means: str }, may: { verdict: oneOf('do', 'ask', 'no'), advice: oneOf('do', 'ask', 'no'), kind: oneOf('error', 'change', 'new', 'question', 'errand'), done: oneOf(true, false) } },
   files: { need: { file: str, title: str, ok: (v) => typeof v === 'boolean' } },
+  // Только читаем: были в задачах, начатых до версии без этапа направлений.
+  directions: { need: { name: str, idea: str } }, matrix: { need: { title: str } },
 };
 function pct(v) { return typeof v === 'number' && v >= 0 && v <= 100; }
 pct.hint = 'число от 0 до 100';

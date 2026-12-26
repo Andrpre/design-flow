@@ -1,5 +1,8 @@
-// Адреса страниц доски. Номера в адресе с единицы.
+// Адреса доски: #/t/<задача>/<этап>/<что открыто>-<номер>. Номера с единицы.
 export const to = {
-  task: (t) => `#/t/${t.id}`, brand: (b) => `#/b/${b.id}`,
-  shot: (t, s, v) => `#/t/${t.id}/shot/${s + 1}${v === undefined ? '' : `/${v + 1}`}`, letter: (t, n) => `#/t/${t.id}/letter/${n + 1}`,
+  task: (t) => `#/t/${t.id}`, brand: (b) => `#/b/${b.id}`, stage: (t, s) => `#/t/${t.id}/${s.id}`,
+  /** to.at(t, stage, { shot: 0, v: 1 }) → #/t/a/layout/shot-1/v-2 */
+  at: (t, s, open) => [`#/t/${t.id}/${s.id}`, ...Object.entries(open).map(([k, n]) => `${k}-${n + 1}`)].join('/'),
 };
+/** Хвост адреса обратно: ['shot-1', 'v-2'] → { shot: 0, v: 1 }. */
+export const opened = (args) => Object.fromEntries(args.map((a) => /^(shot|v|check|round)-(\d+)$/.exec(a)).filter(Boolean).map((m) => [m[1], m[2] - 1]));

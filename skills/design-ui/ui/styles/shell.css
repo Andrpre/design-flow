@@ -29,9 +29,10 @@ header { padding: 22px 36px 20px; border-bottom: 1px solid var(--line); display:
 .crumbs a { display: flex; align-items: center; gap: 7px; } .crumbs a:hover { color: var(--ink); } .crumbs .mono { width: 20px; height: 20px; font-size: 10px; }
 .title { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; } .title.brand { justify-content: flex-start; gap: 16px; }
 .status { font-size: 13px; color: var(--muted); }
-.route { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; font-size: 13px; color: var(--muted); }
-.route li { display: flex; align-items: center; gap: 5px; } .route .icon { width: 14px; }
-.route .now { padding: 4px 11px; border-radius: 20px; background: var(--accent); color: var(--ink); font-weight: 600; }
+.route ol { display: flex; flex-wrap: wrap; gap: 0 26px; font-size: 14px; } header:has(.route) { padding-bottom: 0; }
+.route a, .route li > span { display: flex; align-items: center; gap: 7px; min-height: 44px; border-bottom: 2px solid transparent; } .route li > span { color: #737378; }
+.route a:hover { border-color: #c9c9ce; } .route [aria-current] { border-color: var(--ink) !important; font-weight: 600; } .route small { font-size: 12px; font-weight: 400; }
+.route .icon { width: 14px; color: var(--muted); } .route i { width: 9px; height: 9px; border-radius: 50%; background: var(--accent); }
 .body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) 280px; }
 main { padding: 26px 36px 48px; display: grid; gap: 20px; align-content: start; }
 aside { padding: 26px 28px 48px; border-left: 1px solid var(--line); display: grid; gap: 32px; align-content: start; }

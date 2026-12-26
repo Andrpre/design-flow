@@ -11,7 +11,7 @@ function rule(s) {
   const more = [m[2], m[3]?.replace(/^\. /, '').replace(/ B\d+, (\d{4}-\d\d-\d\d)/, (_, d) => ` новое правило с ${date(d)}`)].filter(Boolean).join('. ');
   return `${prose(m[1])}${more ? `<small>${prose(more)}</small>` : ''}`;
 }
-const cover = (t) => (t.error ? null : dossier(t).shots.map((s) => s.versions.at(-1)).filter((v) => v.url).at(-1));
+const cover = (t) => (t.error ? null : dossier(t).cover);
 
 export default {
   render({ brand: b, data }) {

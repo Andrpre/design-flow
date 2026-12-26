@@ -64,7 +64,7 @@ function result(home, stage) {
   const letter = (b) => { const f = file(home, b.letter, base); return f && { url: f.url, date: f.date, text: /\.(md|txt)$/i.test(f.real) ? text(f.real) : null }; };
   return { blocks: list(r.blocks).map((b) => ({
     ...b, letter: letter(b), image: image(b.image),
-    items: list(b.items).map((i) => (['gallery', 'compare'].includes(b.type) ? image(i) : b.type === 'files' ? { ...i, url: file(home, i.file)?.url || null } : i)),
+    items: list(b.items).map((i) => (['gallery', 'compare'].includes(b.type) ? image(i) : b.type === 'directions' ? { ...i, image: image(i.image) } : b.type === 'files' ? { ...i, url: file(home, i.file)?.url || null } : i)),
   })) };
 }
 

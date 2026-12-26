@@ -8,13 +8,13 @@ import { empty, icon, mono, trouble } from './parts.mjs';
 import { SCREENS } from './screens/index.mjs';
 import { head, nameOf, place } from './screens/head.mjs';
 
-/** Что открыто: бренд или задача со страницей. Незнакомый адрес ведёт к первой задаче. */
+/** Что открыто: бренд или задача с этапом. Незнакомый адрес ведёт к первой задаче. */
 export function where({ tasks, brands }, hash) {
-  const [, kind, id, screen = 'task', ...args] = hash.split('/');
+  const [, kind, id, stage, ...args] = hash.split('/');
   if (kind === 'how' || !tasks.length && !brands.length) return { screen: 'guide', args: [] }; // пока пусто, показываем, как всё устроено
   if (kind === 'b') { const brand = brands.find((b) => b.id === id) || brands[0]; if (brand) return { screen: 'brand', brand, args: [] }; }
   const t = (kind === 't' && tasks.find((x) => x.id === id)) || tasks.find((x) => !x.archivedAt) || tasks[0];
-  return { t, screen: ['shot', 'letter'].includes(screen) ? screen : 'task', brand: brands.find((b) => b.id === t?.brand), args };
+  return { t, screen: 'task', stage, brand: brands.find((b) => b.id === t?.brand), args };
 }
 
 let archive = false; // раскрыт ли архив
@@ -40,8 +40,7 @@ function page(data, at) {
   const { t } = at;
   if (!t) return { title: 'Задач пока нет', head: head({ title: 'Задач пока нет' }), main: empty('Начните с чата', 'Напишите агенту /design-task и опишите задачу своими словами.'), aside: '' };
   if (t.error) return { title: nameOf(t), head: head({ title: nameOf(t) }), main: trouble(`Задача не читается. ${t.error}`), aside: '' };
-  const all = { ...at, data, d: dossier(t) };
-  return SCREENS[at.screen].render(all) || SCREENS.task.render(all);
+  return SCREENS.task.render({ ...at, data, d: dossier(t) });
 }
 
 let shown = '', run = 0;
@@ -53,7 +52,7 @@ export async function render(data, fresh = false) {
   side(data, at);
   const changed = [patch($('#head'), p.head), patch($('#main'), p.main), patch($('#aside'), p.aside)].some(Boolean);
   $('#aside').hidden = !p.aside; document.title = `${p.title} — design-flow`;
-  const key = [at.screen, at.t?.id || at.brand?.id, at.args[0]].join('/');
+  const key = [at.screen, at.t?.id || at.brand?.id, p.title].join('/'); // в названии есть этап
   if (key !== shown) { $('#content').scrollTop = 0; if (matchMedia('(max-width: 860px)').matches) scrollTo(0, 0); if (shown) $('#live').textContent = p.title; document.querySelector('#list [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else if (fresh && changed) $('#live').textContent = 'Данные обновились';
   shown = key;
 }

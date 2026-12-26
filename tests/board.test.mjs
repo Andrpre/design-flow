@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const at = (p) => fileURLToPath(new URL(p, import.meta.url));
 const run = (s, ...a) => { const r = spawnSync(process.execPath, [at(s), ...a], { encoding: 'utf8' }); return { ok: r.status === 0, out: r.stdout + r.stderr }; };
-const board = (...a) => run('../skills/design-board/scripts/board.mjs', ...a);
+const board = (...a) => run('../skills/design-ui/scripts/board.mjs', ...a);
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'db-')), T = path.join(root, 'tasks/t');
 const task = (...a) => { const r = run('../skills/design-task/scripts/task.mjs', ...a, '--root', root); assert.ok(r.ok, r.out); };
 const put = (f, s) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), s); };

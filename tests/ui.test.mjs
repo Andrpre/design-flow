@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { BLOCKS, drawBlocks } from '../skills/design-board/ui/blocks/index.mjs';
-import { RULES } from '../skills/design-board/ui/blocks/findings.mjs';
-import { SCREENS, screenBy } from '../skills/design-board/ui/screens/index.mjs';
+import { BLOCKS, drawBlocks } from '../skills/design-ui/ui/blocks/index.mjs';
+import { RULES } from '../skills/design-ui/ui/blocks/findings.mjs';
+import { SCREENS, screenBy } from '../skills/design-ui/ui/screens/index.mjs';
 
 const read = (p) => fs.readFileSync(new URL(`../${p}`, import.meta.url), 'utf8');
 const EVIL = '<img src=x onerror=alert(1)>';
@@ -52,6 +52,6 @@ test('разделы рисуют пустую задачу', () => {
 });
 
 test('страница подключает все стили', () => {
-  const linked = [...read('skills/design-board/ui/index.html').matchAll(/styles\/(\w+\.css)/g)].map((m) => m[1]).sort();
-  assert.deepEqual(linked, fs.readdirSync(new URL('../skills/design-board/ui/styles', import.meta.url)).sort());
+  const linked = [...read('skills/design-ui/ui/index.html').matchAll(/styles\/(\w+\.css)/g)].map((m) => m[1]).sort();
+  assert.deepEqual(linked, fs.readdirSync(new URL('../skills/design-ui/ui/styles', import.meta.url)).sort());
 });

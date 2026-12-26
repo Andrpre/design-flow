@@ -19,7 +19,7 @@ export function handler(root, port, touch) {
       if (req.method !== 'GET' && req.method !== 'HEAD') return send(405, 'Доска только показывает');
       touch();
       const p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
-      if (p === '/api/ping') return send(200, JSON.stringify({ app: 'design-board', pid: process.pid, root }), { 'Content-Type': 'application/json' });
+      if (p === '/api/ping') return send(200, JSON.stringify({ app: 'design-ui', pid: process.pid, root }), { 'Content-Type': 'application/json' });
       if (p === '/api/board') {
         const body = JSON.stringify(board(root)), tag = `"${crypto.createHash('sha1').update(body).digest('hex')}"`;
         return req.headers['if-none-match'] === tag ? send(304, undefined, { ETag: tag }) : send(200, body, { ETag: tag, 'Content-Type': 'application/json; charset=utf-8' });

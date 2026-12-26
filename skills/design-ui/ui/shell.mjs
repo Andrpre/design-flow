@@ -57,6 +57,6 @@ export async function render(tasks, fresh = false) {
 }
 
 export function connection(alive) {
-  $('#hint').textContent = alive ? 'Доска только показывает. Менять задачу нужно в чате с вашим агентом.' : 'Доска остановлена, на экране последние данные. Попросите агента открыть её снова: /design-board';
+  $('#hint').textContent = alive ? 'Доска только показывает. Менять задачу нужно в чате с вашим агентом.' : 'Доска остановлена, на экране последние данные. Попросите агента открыть её снова: /design-ui';
   $('#hint').classList.toggle('off', !alive);
 }

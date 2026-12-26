@@ -5,8 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { board } from '../skills/design-board/scripts/lib/tasks.mjs';
-import brandScreen from '../skills/design-board/ui/screens/brand.mjs';
+import { board } from '../skills/design-ui/scripts/lib/tasks.mjs';
+import brandScreen from '../skills/design-ui/ui/screens/brand.mjs';
 
 const CLI = fileURLToPath(new URL('../skills/design-task/scripts/task.mjs', import.meta.url));
 function setup() {

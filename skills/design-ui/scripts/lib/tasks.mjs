@@ -59,7 +59,7 @@ function result(id, dir, stage) {
 function task(root, id, brandOf) {
   const dir = path.join(root, 'tasks', id);
   let t; try { t = json(path.join(dir, 'task.json')); } catch (e) { return { id, error: `task.json: ${e.code === 'ENOENT' ? 'файла нет' : e.message}` }; }
-  if (t.format !== 1) return { id, title: t.title, error: `Формат ${t.format} новее, чем эта доска. Обновите скилл design-board.` };
+  if (t.format !== 1) return { id, title: t.title, error: `Формат ${t.format} новее, чем эта доска. Обновите скилл design-ui.` };
   const stages = list(t.route?.stages).map((s) => ({ id: String(s.id), name: s.name || s.id, status: s.status, ...result(id, dir, String(s.id)) }));
   // Обложка: последняя работа дизайнера или агента, не референс.
   const shots = stages.flatMap((s) => (s.result?.blocks || []).flatMap((b) => [b.image, ...b.items.filter((i) => i.url && i.from)])).filter((i) => i?.url && i.from !== 'reference');

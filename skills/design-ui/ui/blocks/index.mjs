@@ -12,7 +12,7 @@ export const BLOCKS = { list, gallery, compare, findings, feedback, files };
 const known = (type) => Object.hasOwn(BLOCKS, type ?? '');
 
 function draw(block) {
-  if (!known(block.type)) return trouble('Незнакомый блок', `Доска не умеет показывать «${block.type}». Обновите скилл design-board.`);
+  if (!known(block.type)) return trouble('Незнакомый блок', `Доска не умеет показывать «${block.type}». Обновите скилл design-ui.`);
   try { return BLOCKS[block.type].render(block); } catch { return trouble('Блок не получилось показать', 'Попросите агента проверить файлы задачи.'); }
 }
 

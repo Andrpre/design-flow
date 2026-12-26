@@ -44,4 +44,4 @@ ui/
 
 ## Проверка
 
-`node --test` в корне репозитория. Посмотреть на своих задачах: `node skills/design-board/scripts/board.mjs serve --root <рабочая папка>`. Правки в `ui/` видны после обновления страницы.
+`node --test` в корне репозитория. Посмотреть на своих задачах: `node skills/design-ui/scripts/board.mjs serve --root <рабочая папка>`. Правки в `ui/` видны после обновления страницы.

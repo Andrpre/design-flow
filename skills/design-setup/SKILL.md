@@ -12,7 +12,7 @@ disable-model-invocation: true
 
 ## 1. Проверь установку
 
-Рядом с папкой скилла должны лежать `design-task`, `design-build`, `design-review`, `design-feedback`, `design-board`. `node --version` — 18.3 или новее. Чего-то нет → скажи и предложи: `npx skills add Andrpre/design-flow --skill '*' -g -a <агент> -y`. Сам без согласия ничего не устанавливай.
+Рядом с папкой скилла должны лежать `design-task`, `design-build`, `design-review`, `design-feedback`, `design-ui`. `node --version` — 18.3 или новее. Чего-то нет → скажи и предложи: `npx skills add Andrpre/design-flow --skill '*' -g -a <агент> -y`. Сам без согласия ничего не устанавливай.
 
 ## 2. Рабочая папка
 

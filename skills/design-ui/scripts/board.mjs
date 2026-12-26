@@ -47,12 +47,12 @@ function serve(root) {
 }
 
 /* Запуск в фоне: помним порт, а чей это процесс, спрашиваем у него самого. */
-const note = (root) => path.join(os.tmpdir(), `design-board-${crypto.createHash('sha1').update(root).digest('hex').slice(0, 12)}.json`);
+const note = (root) => path.join(os.tmpdir(), `design-ui-${crypto.createHash('sha1').update(root).digest('hex').slice(0, 12)}.json`);
 async function running(root) {
   try {
     const { port } = json(note(root));
     const r = await (await fetch(`http://127.0.0.1:${port}/api/ping`, { signal: AbortSignal.timeout(1500) })).json();
-    return r.app === 'design-board' && r.root === root ? { url: `http://127.0.0.1:${port}/`, pid: r.pid } : null;
+    return r.app === 'design-ui' && r.root === root ? { url: `http://127.0.0.1:${port}/`, pid: r.pid } : null;
   } catch { return null; }
 }
 const show = (url) => { const [c, a] = { darwin: ['open', [url]], win32: ['cmd', ['/c', 'start', '', url]] }[process.platform] || ['xdg-open', [url]]; spawn(c, a, { detached: true, stdio: 'ignore' }).on('error', () => console.log('Браузер сам не открылся, откройте адрес вручную.')).unref(); };

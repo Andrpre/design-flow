@@ -4,7 +4,7 @@
 
 Как должно выглядеть, решает дизайнер. Агент собирает контекст, проверяет макет, разбирает правки, а если попросят — собирает макет в редакторе. Вся работа идёт в чате с агентом, доска показывает состояние задачи и собранный контекст.
 
-> Статус: готовы скиллы `/design-setup`, `/design-task`, `/design-build`, `/design-review`, `/design-feedback` и `/design-board`. На настоящих задачах ещё не обкатаны.
+> Статус: готовы скиллы `/design-setup`, `/design-task`, `/design-build`, `/design-review`, `/design-feedback` и `/design-ui`. На настоящих задачах ещё не обкатаны.
 
 ## Установка
 
@@ -28,7 +28,7 @@ npx skills add Andrpre/design-flow --skill '*' -g -a claude-code -y
   /design-build        по желанию: собрать макет, сколько угодно раз
   /design-review       проверка свежим взглядом
   /design-feedback     правки заказчика
-/design-board          посмотреть все задачи
+/design-ui             посмотреть все задачи
 ```
 
 ## Скилл `/design-setup`
@@ -97,17 +97,17 @@ npx skills add Andrpre/design-flow --skill '*' -g -a claude-code -y
 
 Заготовки писем и таблица размытых слов переделаны из `client-revisions` проекта [freelance-motion-skills](https://github.com/iart-ai/freelance-motion-skills), © iart.ai, [MIT](skills/design-feedback/LICENSE-freelance-motion-skills.txt).
 
-## Скилл `/design-board`
+## Скилл `/design-ui`
 
 Открывает в браузере доску с вашими задачами: чей ход, маршрут, результаты этапов с картинками, бриф, материалы и решения. Обновляется сама, ничего не меняет, видна только с вашего компьютера.
 
 | Файл | Что в нём |
 |---|---|
-| `skills/design-board/SKILL.md` | как открыть и закрыть |
-| `skills/design-board/scripts/` | команды; в `lib/` чтение папки задач и сервер |
-| `skills/design-board/ui/` | интерфейс доски, шрифт Geologica (SIL OFL 1.1) |
+| `skills/design-ui/SKILL.md` | как открыть и закрыть |
+| `skills/design-ui/scripts/` | команды; в `lib/` чтение папки задач и сервер |
+| `skills/design-ui/ui/` | интерфейс доски, шрифт Geologica (SIL OFL 1.1) |
 
-Как устроен интерфейс и как его расширять: [ui/README.md](skills/design-board/ui/README.md).
+Как устроен интерфейс и как его расширять: [ui/README.md](skills/design-ui/ui/README.md).
 
 ## Как флоу подстраивается под задачу
 

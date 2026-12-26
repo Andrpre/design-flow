@@ -13,12 +13,10 @@ export const BLOCKS = {
   feedback: (b, v) => v.rounds.push(b),
   list: (b, v) => v.lists.push({ title: b.title || v.name, items: b.items }),
   files: (b, v) => v.files.push(...b.items),
-  directions: (b, v) => v.ideas.push(...b.items), // только в старых задачах
-  matrix: (b, v) => v.tables.push({ cols: Array.isArray(b.cols) ? b.cols : [], items: b.items }),
 };
 
 /* Обычный порядок этапов: по нему ставим на место те, которых в маршруте уже нет. */
-const ORDER = { brief: 'Бриф', research: 'Исследование', directions: 'Направления', scenarios: 'Сценарии', sketches: 'Эскизы', layout: 'Макет', edit: 'Правка', review: 'Проверка', approval: 'Согласование', feedback: 'Правки', adapt: 'Форматы', spec: 'Описание для разработки', handoff: 'Передача' };
+const ORDER = { brief: 'Бриф', research: 'Исследование', scenarios: 'Сценарии', sketches: 'Эскизы', layout: 'Макет', edit: 'Правка', review: 'Проверка', approval: 'Согласование', feedback: 'Правки', adapt: 'Форматы', spec: 'Описание для разработки', handoff: 'Передача' };
 const rank = (id) => Object.keys(ORDER).indexOf(id);
 function lineup(t) {
   const out = t.stages.filter((s) => s.status);
@@ -41,7 +39,7 @@ export function dossier(t) {
     v.tag ||= i.tag; v.notes.push(...notes); return s;
   };
   const stages = lineup(t).map((s) => {
-    const v = { id: s.id, name: s.name, status: s.status, shots: [], pairs: [], checks: [], rounds: [], lists: [], files: [], ideas: [], tables: [], troubles: s.error ? [`Файл результата не читается. ${s.error}`] : [] };
+    const v = { id: s.id, name: s.name, status: s.status, shots: [], pairs: [], checks: [], rounds: [], lists: [], files: [], troubles: s.error ? [`Файл результата не читается. ${s.error}`] : [] };
     for (const b of s.blocks || []) {
       if (!Object.hasOwn(BLOCKS, b.type ?? '')) { v.troubles.push(`Незнакомый блок «${b.type}». Обновите скилл design-ui`); continue; }
       try { if (!Array.isArray(b.items)) throw new Error(); BLOCKS[b.type](b, v, shot); } catch { v.troubles.push(`Блок «${b.type}» не получилось показать`); }

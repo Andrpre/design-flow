@@ -20,10 +20,7 @@ main > .switch { justify-self: start; max-width: 100%; overflow-x: auto; scrollb
 .note { display: flex; gap: 11px; padding: 14px 0; line-height: 1.45; } .note + .note { border-top: 1px solid var(--line); } .check .note:first-child { padding-top: 4px; } .note strong { display: block; margin-top: 3px; font-size: 14px; font-weight: 600; }
 .note > b { flex: none; min-width: 24px; height: 24px; padding: 0 4px; border-radius: 12px; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 12px; font-weight: 600; }
 
-/* Направления старых задач */
-.ideas { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 28px 22px; } .ideas li { display: grid; gap: 4px; align-content: start; font-size: 14px; line-height: 1.45; } .ideas h2 { font-size: 17px; }
-.ideas .pic { margin-bottom: 8px; padding: 18px; background: var(--side); border-radius: var(--r-big); } .ideas .pic img { margin: auto; max-height: 300px; } .ideas .chosen .pic { box-shadow: inset 0 0 0 2px var(--ink); } .ideas strong { margin-top: 4px; font-weight: 600; }
-.matrix { overflow-x: auto; } table { border-collapse: collapse; font-size: 14px; } th, td { padding: 10px 24px 10px 0; text-align: left; font-weight: 400; vertical-align: top; } thead th { font-weight: 600; } tbody tr { border-top: 1px solid var(--line); }
+/* Готовые файлы */
 .files { max-width: 620px; }
 
 /* Колонка справа */

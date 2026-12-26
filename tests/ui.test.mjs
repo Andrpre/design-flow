@@ -30,7 +30,7 @@ test('страницы не пропускают чужую разметку', (
   const item = { id: EVIL, title: EVIL, text: EVIL, quote: EVIL, means: EVIL, why: EVIL, question: EVIL, answer: EVIL, verdict: 'ask', x: 1, y: 1, file: EVIL };
   const t = task({
     title: EVIL, kind: EVIL, brief: [{ title: EVIL, items: [EVIL] }], questions: [{ to: EVIL, text: EVIL, answer: EVIL }], decisions: [{ date: EVIL, text: EVIL, why: EVIL }], sources: [{ title: EVIL, status: 'waiting', note: EVIL }, { title: EVIL, status: 'link', link: `javascript:${EVIL}` }],
-    stages: [stage({ type: 'gallery', items: [pic('agent'), pic('reference')] }, { type: 'findings', image: pic('designer'), items: [item] }, { type: 'findings', items: [item] }, { type: 'feedback', title: EVIL, letter: { url: EVIL, text: `${EVIL} письмо` }, items: [item, { ...item, quote: `нет ${EVIL}` }] }, { type: 'list', title: EVIL, items: [item] }, { type: 'files', items: [item] }, { type: 'compare', items: [pic('agent'), pic('designer')] }, { type: 'directions', items: [{ ...item, name: EVIL, idea: EVIL, risk: EVIL, image: pic('agent') }] }, { type: 'matrix', cols: [EVIL], items: [{ title: EVIL, values: ['yes'] }] }, { type: EVIL, items: [] })],
+    stages: [stage({ type: 'gallery', items: [pic('agent'), pic('reference')] }, { type: 'findings', image: pic('designer'), items: [item] }, { type: 'findings', items: [item] }, { type: 'feedback', title: EVIL, letter: { url: EVIL, text: `${EVIL} письмо` }, items: [item, { ...item, quote: `нет ${EVIL}` }] }, { type: 'list', title: EVIL, items: [item] }, { type: 'files', items: [item] }, { type: 'compare', items: [pic('agent'), pic('designer')] }, { type: EVIL, items: [] })],
   });
   const brand = { id: 'b', name: EVIL, sections: [{ title: EVIL, items: [EVIL, `B1: ${EVIL}. Почему: ${EVIL} (2026-12-24)`] }], files: [{ title: EVIL, url: EVIL }], logo: EVIL };
   t.brand = 'b';
@@ -61,7 +61,7 @@ test('задача открывается на текущем этапе, пус
   assert.equal(pick(dossier(t([list]))).id, 'review'); assert.equal(pick(dossier(t([]))).id, 'layout');
   assert.equal(pick(dossier(t([])), 'review').id, 'review'); assert.equal(pick(dossier(t([list])), 'handoff').id, 'review'); assert.equal(pick(dossier(t([list])), 'constructor').id, 'review');
   // этап убрали из маршрута, а результат остался: стоит на своём месте с понятным именем
-  assert.deepEqual(dossier(t([list], [st('directions', null, list), st('adapt', null)])).stages.map((s) => s.name), ['brief', 'Направления', 'layout', 'review', 'handoff']);
+  assert.deepEqual(dossier(t([list], [st('scenarios', null, list), st('adapt', null)])).stages.map((s) => s.name), ['brief', 'Сценарии', 'layout', 'review', 'handoff']);
   assert.equal(pick(dossier(task())).id, 'brief');
 });
 

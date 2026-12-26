@@ -150,8 +150,6 @@
 | `findings` | замечания на снимке | `image`, `items: [{ id?, title, text, fix?, axis?, basis?, req?, measure?, norm?, rule?, step?, layer?, x?, y?, weight, answer?, why?, fixed? }]` |
 | `feedback` | правки заказчика | `title?`, `letter?`, `items: [{ id?, who?, quote, means, kind?, req?, clash?, advice?, question?, reason?, also?, against?, answer?, history?, verdict?, why?, done? }]` |
 | `files` | что отдаём | `items: [{ file, title, ok, text? }]`, пути от папки задачи |
-| `directions` | направления на выбор. Только в старых задачах, новых не пиши | `items: [{ name, idea, by, risk, image?, refs?, verdict?, why? }]` |
-| `matrix` | сверка направлений с брифом. Тоже только в старых | `cols`, `items: [{ title, values }]` |
 
 - `findings.x`, `y`: место на снимке в процентах. `weight`: `major` или `minor`. `answer`: `fix` (правит), `keep` (так задумано) или `later` (временно, вернуться до передачи). `fixed`: подтвердила ли повторная проверка.
 - `findings.axis`: `brief`, `rules` (в `req` — номер правила бренда), `access`, `craft`, `ux` (удобство: обязательны `rule` — принцип и `step` — где человек споткнётся), `file` (порядок в файле редактора: обязателен `layer`). `norm` — пункт нормы доступности. `basis`: `measured`, `seen`, `brief`. Эти поля пишет скилл `design-review`, у каждого снимка свой блок.

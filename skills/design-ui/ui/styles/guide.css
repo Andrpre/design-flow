@@ -1,0 +1,52 @@
+/* «Как это работает». Оранжевый — вы, сиреневый — агент. */
+.guide { --bot: #a9a0f5; --you-soft: #ffe3cc; --bot-soft: #e6e3fd; display: grid; gap: 56px; max-width: 1180px; }
+.guide section { display: grid; gap: 18px; align-content: start; } .guide section > h2 { font-size: 20px; letter-spacing: -.01em; line-height: 1.25; }
+.guide h3 { margin: 0; font-size: 15px; line-height: 1.3; font-weight: 600; } .guide h3 b { margin-right: 7px; color: var(--muted); font-weight: 500; }
+.guide code { justify-self: start; font: 500 13px/1.3 ui-monospace, Menlo, Consolas, monospace; padding: 4px 8px; border-radius: 7px; background: var(--fill); }
+.art { display: block; width: 100%; max-width: 150px; }
+.art .o { fill: var(--accent); } .art .l { fill: var(--bot); } .art .f { fill: var(--fill); } .art .d { fill: var(--ink); }
+.art .p { fill: var(--page); stroke: var(--ink); stroke-width: 1.5; stroke-linejoin: round; }
+.art .g { fill: none; stroke: #c9c9ce; stroke-width: 3; stroke-linecap: round; } .art .k, .art .a, .art .r { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; } .art .r { opacity: .35; }
+.art text { font-size: 10px; font-weight: 600; text-anchor: middle; }
+
+/* Два круга из логотипа */
+.duo { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 270px); justify-content: center; position: relative; }
+.duo > :not(.both) { aspect-ratio: 1; border-radius: 50%; display: grid; align-content: center; gap: 2px; font-size: 17px; } .duo h2 { font-size: 30px; line-height: 1.2; margin-bottom: 6px; letter-spacing: -.02em; }
+.duo .you { position: relative; background: var(--accent); margin-right: -44px; padding-left: 17%; } .duo .bot { background: var(--bot); margin-left: -44px; padding-left: 38%; }
+.duo .both { position: absolute; left: 50%; top: 50%; translate: -50% -50%; font-weight: 600; background: var(--page); padding: 6px 13px; border-radius: 20px; }
+
+/* Путь */
+.steps { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.steps li { position: relative; display: grid; grid-template-rows: auto auto 1fr 1fr 28px; gap: 8px; padding: 14px 12px; background: var(--side); border-radius: var(--r-big); }
+.steps li:not(:last-child)::after { content: ""; position: absolute; right: -11px; top: 72px; width: 10px; height: 10px; border: solid var(--ink); border-width: 1.6px 1.6px 0 0; rotate: 45deg; scale: .8; z-index: 1; }
+.steps .art { margin: 4px auto; } .steps p { padding: 7px 9px; border-radius: 9px; font-size: 13px; line-height: 1.3; display: grid; align-items: center; hyphens: auto; } .steps .you { background: var(--you-soft); } .steps .bot { background: var(--bot-soft); }
+.steps code { align-self: end; font-size: 11px; padding: 4px 6px; letter-spacing: -.02em; }
+.steps .may { background: none; box-shadow: inset 0 0 0 1.5px #c9c9ce; }
+.loop { position: relative; height: 34px; margin: -8px calc((100% - 60px) / 12 + 100% / 6) 0 calc((100% - 60px) / 12 + 100% / 3); border: 1.6px solid var(--ink); border-top: 0; border-radius: 0 0 14px 14px; display: grid; place-items: end center; font-size: 13px; }
+.loop::before { content: ""; position: absolute; left: -5.5px; top: 0; width: 9px; height: 9px; border: solid var(--ink); border-width: 1.6px 0 0 1.6px; rotate: 45deg; } .loop span { background: var(--page); padding: 0 10px; translate: 0 50%; }
+
+/* Чат и места */
+.steps h3 small { display: inline; margin-left: 6px; font-size: 12px; font-weight: 400; white-space: nowrap; }
+.guide .pair section { grid-template-rows: auto 1fr; align-content: stretch; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 56px 40px; }
+.chat { display: grid; align-content: center; gap: 8px; padding: 20px; background: var(--side); border-radius: var(--r-big); } .chat li { max-width: 80%; padding: 9px 14px; border-radius: 14px; font-size: 15px; line-height: 1.35; }
+.chat .you { justify-self: end; background: var(--accent); border-bottom-right-radius: 4px; } .chat .bot { justify-self: start; background: var(--bot-soft); border-bottom-left-radius: 4px; }
+.chat .wait { justify-self: stretch; max-width: none; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); border-block: 1.5px dashed #c9c9ce; border-radius: 0; margin: 6px 0; }
+.places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; height: 100%; } .places li { padding: 20px 14px; background: var(--side); border-radius: var(--r-big); display: grid; align-content: center; justify-items: center; text-align: center; gap: 4px; } .places h3 { font-size: 17px; margin-top: 8px; }
+
+/* Память */
+.memory { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px; } .memory li { position: relative; padding: 20px 16px; border-radius: var(--r-big); background: var(--side); display: grid; justify-items: center; text-align: center; gap: 4px; } .memory .core { background: var(--bot-soft); } .memory p, .rules p, .start p { font-size: 14px; color: var(--muted); } .memory .core p { color: var(--ink); } .memory h3 { margin-top: 8px; }
+.memory li + li::before { content: ""; position: absolute; left: -36px; top: 50%; width: 26px; border-top: 1.6px solid var(--ink); } .memory li + li::after { content: ""; position: absolute; left: -20px; top: calc(50% - 4px); width: 8px; height: 8px; border: solid var(--ink); border-width: 1.6px 1.6px 0 0; rotate: 45deg; }
+
+.rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 24px; } .rules li { display: grid; align-content: start; gap: 5px; } .rules .art { max-width: none; height: 112px; padding: 16px 0; background: var(--side); border-radius: var(--r-big); margin-bottom: 8px; }
+.start { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } .start li { display: grid; gap: 8px; align-content: start; } .start code { font-size: 16px; padding: 9px 13px; background: var(--ink); color: #fff; border-radius: 10px; }
+
+@media (max-width: 1240px) {
+  .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } .loop { height: auto; margin: -6px 0 0; border: 0; place-items: start; } .loop::before { display: none; } .loop span { padding: 0; translate: none; } .loop span::before { content: "5 → 3: "; font-weight: 600; } .steps li:nth-child(3)::after { display: none; }
+  .pair { grid-template-columns: minmax(0, 1fr); } .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .guide { gap: 44px; } .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .steps li::after { display: none; } .duo h2 { font-size: 22px; } .duo > :not(.both) { font-size: 14px; } .duo .you { margin-right: -24px; } .duo .bot { margin-left: -24px; } .duo .both { font-size: 13px; padding: 4px 9px; }
+  .places { gap: 8px; } .places li { padding: 14px 6px; } .start { grid-template-columns: minmax(0, 1fr); }
+  .memory { grid-template-columns: minmax(0, 1fr); gap: 30px; } .memory li + li::before { left: 50%; top: -26px; width: 0; height: 20px; border-top: 0; border-left: 1.6px solid var(--ink); } .memory li + li::after { left: calc(50% - 3.5px); top: -15px; rotate: 135deg; }
+}

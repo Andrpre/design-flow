@@ -34,7 +34,7 @@ test('страницы не пропускают чужую разметку', (
   });
   const brand = { id: 'b', name: EVIL, sections: [{ title: EVIL, items: [EVIL, `B1: ${EVIL}. Почему: ${EVIL} (2026-12-24)`] }], files: [{ title: EVIL, url: EVIL }], logo: EVIL };
   t.brand = 'b';
-  for (const s of Object.keys(SCREENS)) { const html = draw(s, t, { brand }); assert.match(html, /&lt;img/, s); assert.doesNotMatch(html, /<img src=x|href="javascript/, s); }
+  for (const s of ['task', 'shot', 'letter', 'brand']) { const html = draw(s, t, { brand }); assert.match(html, /&lt;img/, s); assert.doesNotMatch(html, /<img src=x|href="javascript/, s); }
 });
 
 test('незнакомый и сломанный блок не роняют страницу', () => {
@@ -68,6 +68,12 @@ test('адрес ведёт к задаче или бренду, незнако�
   const at = (h) => { const w = where(data, h); return [w.screen, w.t?.id, w.brand?.id, ...w.args]; };
   assert.deepEqual(at('#/t/b/shot/2/1'), ['shot', 'b', 'o', '2', '1']); assert.deepEqual(at('#/b/o'), ['brand', undefined, 'o']);
   assert.deepEqual(at('#/t/old'), ['task', 'old', undefined]); assert.deepEqual(at('#b/state'), ['task', 'a', undefined]); assert.deepEqual(at('#/t/a/constructor'), ['task', 'a', undefined]);
+});
+
+test('пока задач нет, открывается объяснение', () => {
+  assert.equal(where({ tasks: [], brands: [] }, '').screen, 'guide'); assert.equal(where({ tasks: [task()], brands: [] }, '#/how').screen, 'guide');
+  const said = SCREENS.guide.render().main.match(/\/design-[a-z]+/g); // команды на схеме существуют
+  for (const c of said) assert.ok(fs.existsSync(new URL(`../skills${c}/SKILL.md`, import.meta.url)), c);
 });
 
 test('страница подключает все стили', () => {

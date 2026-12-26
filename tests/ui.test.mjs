@@ -10,7 +10,7 @@ const EVIL = '<img src=x onerror=alert(1)>';
 
 test('типы блоков совпадают в проверке, описании формата и на доске', () => {
   const ui = Object.keys(BLOCKS).sort();
-  const script = /const BLOCKS = \{\n([\s\S]*?)\n\};/.exec(read('skills/design/scripts/task.mjs'))[1];
+  const script = /const BLOCKS = \{\n([\s\S]*?)\n\};/.exec(read('skills/design-task/scripts/task.mjs'))[1];
   assert.deepEqual([...script.matchAll(/(?:^ {2}|\}, )(\w+): \{ (?:need|image)/gm)].map((m) => m[1]).sort(), ui);
   const table = /\| Блок \|[^\n]*\n\|[-| ]+\n((?:\|.*\n)+)/.exec(read('docs/format.md'))[1];
   assert.deepEqual([...table.matchAll(/^\| `(\w+)`/gm)].map((m) => m[1]).sort(), ui);

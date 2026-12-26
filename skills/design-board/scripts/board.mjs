@@ -31,7 +31,7 @@ if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65500) fail('--port: чис
 function findRoot() {
   for (let d = path.resolve(o.root || '.'); ; d = path.dirname(d)) {
     if (fs.existsSync(path.join(d, 'design-flow.json'))) return fs.realpathSync(d);
-    if (o.root || d === path.dirname(d)) return fail(o.root ? `${d} не рабочая папка: нет design-flow.json` : 'рабочая папка не найдена. Укажите --root <папка> или начните первую задачу: /design');
+    if (o.root || d === path.dirname(d)) return fail(o.root ? `${d} не рабочая папка: нет design-flow.json` : 'рабочая папка не найдена. Укажите --root <папка> или начните первую задачу: /design-task');
   }
 }
 

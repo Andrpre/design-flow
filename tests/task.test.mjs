@@ -6,7 +6,7 @@ import path from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 
-const CLI = fileURLToPath(new URL('../skills/design/scripts/task.mjs', import.meta.url));
+const CLI = fileURLToPath(new URL('../skills/design-task/scripts/task.mjs', import.meta.url));
 const BRIEF = '# Т\n\n## Цель\nПродать.\n\n## Требования\n- R1: Ясно, что продаём\n';
 
 function setup() {
@@ -110,5 +110,5 @@ test('понятные отказы', () => {
 
 test('копия формата в скилле совпадает с docs/format.md', () => {
   const at = (p) => fs.readFileSync(fileURLToPath(new URL(p, import.meta.url)), 'utf8');
-  assert.equal(at('../skills/design/references/format.md'), at('../docs/format.md'));
+  assert.equal(at('../skills/design-task/references/format.md'), at('../docs/format.md'));
 });

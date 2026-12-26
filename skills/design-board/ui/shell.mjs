@@ -37,7 +37,7 @@ export async function render(tasks, fresh = false) {
   const me = ++run, view = $('#view');
   if (!tasks.length) {
     header('Задач пока нет', '', ''); patch($('#tasks'), ''); shown = '';
-    return paint(view, message('Начните с чата', 'Напишите агенту /design и опишите задачу своими словами. Она появится здесь сама.'));
+    return paint(view, message('Начните с чата', 'Напишите агенту /design-task и опишите задачу своими словами. Она появится здесь сама.'));
   }
   const { t, screen } = where(tasks), key = `${t.id}/${screen.id}`;
   if (!t.error && screen.images) await preload(screen.images(t));

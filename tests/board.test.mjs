@@ -11,7 +11,7 @@ const at = (p) => fileURLToPath(new URL(p, import.meta.url));
 const run = (s, ...a) => { const r = spawnSync(process.execPath, [at(s), ...a], { encoding: 'utf8' }); return { ok: r.status === 0, out: r.stdout + r.stderr }; };
 const board = (...a) => run('../skills/design-board/scripts/board.mjs', ...a);
 const root = fs.mkdtempSync(path.join(os.tmpdir(), 'db-')), T = path.join(root, 'tasks/t');
-const task = (...a) => { const r = run('../skills/design/scripts/task.mjs', ...a, '--root', root); assert.ok(r.ok, r.out); };
+const task = (...a) => { const r = run('../skills/design-task/scripts/task.mjs', ...a, '--root', root); assert.ok(r.ok, r.out); };
 const put = (f, s) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursive: true }); fs.writeFileSync(path.join(root, f), s); };
 // http.request, а не fetch: fetch сам нормализует «..» и не даёт подменить Host.
 let port;
@@ -20,7 +20,7 @@ const data = async () => JSON.parse((await get('/api/board')).body).tasks;
 
 test.before(() => {
   assert.ok(!board('start', '--root', root).ok); // не рабочая папка
-  spawnSync(process.execPath, [at('../skills/design/scripts/task.mjs'), 'init', root]);
+  spawnSync(process.execPath, [at('../skills/design-task/scripts/task.mjs'), 'init', root]);
   task('new', '--title', 'Задача', '--kind', 'К', '--id', 't');
   put('tasks/t/brief.md', '## Цель\nЦель\n\n## Замысел\n- Билет\n\n## Требования\n- R1: Раз (предположение)\n\n## Вкус\n### Так\n- Тихо\n### Не так\n- Громко\n');
   put('tasks/t/stages/layout/a b.png', 'x'); put('tasks/t/.secret', 's'); put('tasks/t/export/p.html', '<script>'); put('tasks/t/export/s.svg', '<svg/>');

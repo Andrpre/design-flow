@@ -49,7 +49,7 @@ test('решения, проверка макета и второй круг', (
 });
 
 test('задача принимает результат и не закрывается с несделанной правкой', () => {
-  const { d } = setup(), task = (...a) => run('../skills/design/scripts/task.mjs', d, ...a), ok = (...a) => { const r = task(...a); assert.ok(r.ok, r.out); };
+  const { d } = setup(), task = (...a) => run('../skills/design-task/scripts/task.mjs', d, ...a), ok = (...a) => { const r = task(...a); assert.ok(r.ok, r.out); };
   ok('init', '.'); ok('new', '--title', 'T', '--kind', 'K', '--id', 't'); const t = path.join(d, 'tasks/t'), out = path.join(t, 'stages/feedback/result.json');
   fs.writeFileSync(path.join(t, 'brief.md'), '## Цель\nЦ\n\n## Требования\n- R1: Т\n'); fs.copyFileSync(path.join(d, 'l.md'), path.join(t, 'context/p.md')); fs.writeFileSync(path.join(d, 'd.json'), JSON.stringify({ ...DRAFT, letter: 'tasks/t/context/p.md' }));
   ok('route', 't', '--stages', 'feedback:Правки, handoff:Передача'); ok('approve', 't'); ok('stage', 't', 'feedback', 'now');

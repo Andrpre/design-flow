@@ -24,7 +24,7 @@ ui/
 
 1. Файл `blocks/<тип>.mjs` с `export default { render(block) { … } }`. Функция возвращает разметку строкой.
 2. Строка в `blocks/index.mjs`.
-3. Поля блока в `BLOCKS` в `skills/design/scripts/task.mjs` и в таблице `docs/format.md`. Затем `cp docs/format.md skills/design/references/format.md`.
+3. Поля блока в `BLOCKS` в `skills/design-task/scripts/task.mjs` и в таблице `docs/format.md`. Затем `cp docs/format.md skills/design-task/references/format.md`.
 4. Стили в `styles/blocks.css`.
 
 Бывает несколько версий блока на одном этапе → добавьте `arrange(blocks)`: он задаёт их порядок. Про забытый шаг 2 или 3 скажет тест.

@@ -73,7 +73,7 @@ test('gate отбрасывает недоказанное и объясняет
 });
 
 test('gate --out пишет результат, который принимает task.mjs, и помнит ответы', () => {
-  const d = tmp(), task = (...a) => { const r = run('../skills/design/scripts/task.mjs', d, ...a); assert.ok(r.ok, r.out); return r.out; };
+  const d = tmp(), task = (...a) => { const r = run('../skills/design-task/scripts/task.mjs', d, ...a); assert.ok(r.ok, r.out); return r.out; };
   task('init', '.'); task('new', '--title', 'T', '--kind', 'K', '--id', 't');
   const t = path.join(d, 'tasks/t'), out = path.join(t, 'stages/review/result.json');
   fs.writeFileSync(path.join(t, 'brief.md'), '## Цель\nЦ\n\n## Требования\n- R1: Т\n'); fs.mkdirSync(path.join(t, 'stages/layout')); png(path.join(t, 'stages/layout/a.png'));
@@ -93,7 +93,7 @@ test('gate --out пишет результат, который принимае�
   task('stage', 't', 'review', 'done');
   fs.writeFileSync(path.join(t, 'export/a.txt'), ''); fs.mkdirSync(path.join(t, 'stages/handoff')); fs.writeFileSync(path.join(t, 'stages/handoff/result.json'), JSON.stringify({ title: 'П', blocks: [{ type: 'files', items: [{ title: 'А', file: 'export/a.txt', ok: true }] }] }));
   task('stage', 't', 'handoff', 'now'); task('stage', 't', 'handoff', 'done');
-  const c = run('../skills/design/scripts/task.mjs', d, 'close', 't'); assert.ok(!c.ok); assert.match(c.out, /отложено: Важное/); assert.match(c.out, /не подтверждено исправление: Новое/);
+  const c = run('../skills/design-task/scripts/task.mjs', d, 'close', 't'); assert.ok(!c.ok); assert.match(c.out, /отложено: Важное/); assert.match(c.out, /не подтверждено исправление: Новое/);
   review(d, 'fixed', out, 'F1', 'yes'); review(d, 'fixed', out, 'F3', 'yes');
   assert.match(go([{ ...F, title: 'Новое', y: 90 }]), /Осталось: 1/); // вернувшаяся поломка
   task('close', 't');

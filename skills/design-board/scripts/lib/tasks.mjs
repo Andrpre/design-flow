@@ -32,6 +32,18 @@ function brief(dir) {
   };
 }
 
+function brand(root, id) { // память бренда по разделам, как записана в brand.md
+  if (typeof id !== 'string' || !id) return null;
+  let text; try { if (!ID.test(id)) throw new Error(); text = fs.readFileSync(path.join(root, 'brands', id, 'brand.md'), 'utf8'); } catch { return { id, name: id, sections: [], missing: true }; }
+  const sections = []; let name = id;
+  for (const raw of text.split(/\r?\n/)) {
+    const line = raw.trim(), h1 = /^#\s+(.+)$/.exec(line), h2 = /^##\s+(.+)$/.exec(line);
+    if (h1) name = h1[1]; else if (h2) sections.push({ title: h2[1], items: [] });
+    else if (line && !line.startsWith('<!--')) sections.at(-1)?.items.push(line.replace(/^###\s+(.+)$/, '$1:').replace(/^[-*]\s+/, ''));
+  }
+  return { id, name, sections: sections.filter((s) => s.items.length) };
+}
+
 function result(id, dir, stage) {
   const base = path.join(dir, 'stages', stage), file = path.join(base, 'result.json');
   if (!ID.test(stage) || !fs.existsSync(file)) return {};
@@ -44,7 +56,7 @@ function result(id, dir, stage) {
   return { result: { title: r.title, blocks } };
 }
 
-function task(root, id) {
+function task(root, id, brandOf) {
   const dir = path.join(root, 'tasks', id);
   let t; try { t = json(path.join(dir, 'task.json')); } catch (e) { return { id, error: `task.json: ${e.code === 'ENOENT' ? 'файла нет' : e.message}` }; }
   if (t.format !== 1) return { id, title: t.title, error: `Формат ${t.format} новее, чем эта доска. Обновите скилл design-board.` };
@@ -52,14 +64,15 @@ function task(root, id) {
   // Обложка: последняя работа дизайнера или агента, не референс.
   const shots = stages.flatMap((s) => (s.result?.blocks || []).flatMap((b) => [b.image, ...b.items.filter((i) => i.url && i.from)])).filter((i) => i?.url && i.from !== 'reference');
   return {
-    id, title: t.title, kind: t.kind, turn: obj(t.turn) ? t.turn : null, approved: t.route?.approved === true, closedAt: t.closedAt || null, updatedAt: t.updatedAt || '',
+    id, title: t.title, kind: t.kind, turn: obj(t.turn) ? t.turn : null, approved: t.route?.approved === true, closedAt: t.closedAt || null, archivedAt: t.archivedAt || null, brand: brandOf(t.brand), updatedAt: t.updatedAt || '',
     cover: shots.at(-1)?.url || null, stages, brief: brief(dir), questions: list(t.questions), decisions: list(t.decisions),
     sources: list(t.sources).map((s) => ({ ...s, url: fileUrl(id, dir, s.file) })),
   };
 }
 export function board(root) {
   let ids = []; try { ids = fs.readdirSync(path.join(root, 'tasks')).filter((n) => ID.test(n) && fs.statSync(path.join(root, 'tasks', n)).isDirectory()); } catch { /* задач ещё нет */ }
-  const rank = (t) => (t.closedAt ? 3 : t.turn?.who === 'designer' ? 0 : t.error ? 1 : 2);
-  const tasks = ids.map((id) => { try { return task(root, id); } catch (e) { return { id, error: e.message }; } });
+  const rank = (t) => (t.archivedAt ? 4 : t.closedAt ? 3 : t.turn?.who === 'designer' ? 0 : t.error ? 1 : 2);
+  const known = new Map(), brandOf = (id) => { if (!known.has(id)) known.set(id, brand(root, id)); return known.get(id); };
+  const tasks = ids.map((id) => { try { return task(root, id, brandOf); } catch (e) { return { id, error: e.message }; } });
   return { tasks: tasks.sort((a, b) => rank(a) - rank(b) || String(b.updatedAt || '').localeCompare(String(a.updatedAt || '')) || a.id.localeCompare(b.id)) };
 }

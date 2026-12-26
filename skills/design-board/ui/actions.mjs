@@ -2,9 +2,11 @@
 import { esc } from './core/html.mjs';
 import { $ } from './core/paint.mjs';
 import { pickStage } from './core/task.mjs';
+import { toggleArchive } from './shell.mjs';
 
 export const ACTIONS = {
   step(button, { task, rerender }) { pickStage(task(), button.dataset.step); rerender(); },
+  archive(_, { rerender }) { toggleArchive(); rerender(); },
   zoom(button) {
     $('#zoom').innerHTML = `<img src="${esc(button.dataset.zoom)}" alt="${esc(button.dataset.label)}"><button class="close" data-close autofocus>Закрыть</button>`;
     $('#zoom').showModal();

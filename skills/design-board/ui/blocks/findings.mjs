@@ -20,10 +20,11 @@ function proof(f) {
     const { type, value, need, unit } = f.measure;
     return `Измерено: ${type === 'contrast' ? `контраст ${num(value)} : 1, нужно от ${num(need)} : 1` : `${num(value)}, нужно ${num(need)} ${unit || ''}`}${norm}`;
   }
+  if (f.axis === 'rules') return `Правило бренда${f.req ? ` ${f.req}` : ''}`;
   if (f.req) return `Требование ${f.req}`;
   if (f.axis === 'ux') return [Object.hasOwn(RULES, f.rule ?? '') && `Удобство: ${RULES[f.rule]}`, f.step && `Где споткнётся: ${f.step}`].filter(Boolean).join('. ');
   if (f.axis === 'file') return f.layer ? `Слой: ${f.layer}` : '';
-  return f.axis === 'rules' ? 'Правило бренда' : f.norm || '';
+  return f.norm || '';
 }
 
 const pin = (f, i) => (Number.isFinite(f.x) && Number.isFinite(f.y) ? `<span class="pin ${settled(f) ? 'ok' : ''}" aria-hidden="true" style="left:${f.x}%;top:${f.y}%">${number(f, i)}</span>` : '');

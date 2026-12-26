@@ -12,7 +12,7 @@ const HELP = `Использование: node review.mjs <команда>
   region <снимок.png> x,y,w,h                цвета в области и их контраст
   crop <снимок.png> x,y,w,h <куда.png>       вырезать фрагмент крупно
   diff <старый.png> <новый.png>              какие области изменились
-  gate <findings.json> [ещё.json] [--brief F] [--out F]
+  gate <findings.json> [ещё.json] [--brief F] [--brand F] [--out F]
                                              отсеять недоказанное, с --out дописать result.json
   answer <result.json> F2 fix|keep|later [--why Т]   ответ дизайнера
   fixed <result.json> F2 yes|no              итог повторной проверки
@@ -22,7 +22,7 @@ const HELP = `Использование: node review.mjs <команда>
 
 const fail = (m) => { console.error(`Ошибка: ${m}`); process.exit(1); };
 const { values: o, positionals: [cmd, ...args] } = (() => {
-  try { return parseArgs({ allowPositionals: true, options: { brief: { type: 'string' }, out: { type: 'string' }, print: { type: 'string' }, why: { type: 'string' }, help: { type: 'boolean' } } }); } catch (e) { return fail(e.message); }
+  try { return parseArgs({ allowPositionals: true, options: { brief: { type: 'string' }, brand: { type: 'string' }, out: { type: 'string' }, print: { type: 'string' }, why: { type: 'string' }, help: { type: 'boolean' } } }); } catch (e) { return fail(e.message); }
 })();
 const load = (f) => { if (!f) fail('укажите файл'); try { return fs.readFileSync(f); } catch { return fail(`не открывается ${f}`); } };
 const num = (v) => String(v).replace('.', ',');
@@ -163,6 +163,8 @@ function gate(files) {
   if (!files.length) fail('укажите файл');
   const d = merge(files, read), images = d.images;
   const reqs = o.brief ? new Set([...load(o.brief).toString('utf8').matchAll(/^- (R\d+):/gm)].map((m) => m[1])) : null;
+  // Проверяются только действующие правила бренда: особенности и отменённое замечанием не бывают.
+  const rules = o.brand ? new Set([...(/^## Правила[ \t]*\r?\n([\s\S]*?)(?=^##? |$(?![\s\S]))/m.exec(load(o.brand).toString('utf8'))?.[1] || '').matchAll(/^- (B\d+):/gm)].map((m) => m[1])) : null;
   const old = o.out && fs.existsSync(o.out) ? read(o.out) : null;
   const before = (old?.blocks || []).filter((b) => b.type === 'findings').flatMap((b) => b.items.map((i) => ({ ...i, image: b.image?.label })));
   const text = (v) => typeof v === 'string' && v.trim() !== '', pct = (v) => typeof v === 'number' && v >= 0 && v <= 100;
@@ -177,6 +179,7 @@ function gate(files) {
     if (f.axis === 'ux' && !UX.includes(f.rule)) return `не назван принцип удобства (rule: ${UX.join(' | ')})`;
     if (f.axis === 'ux' && !text(f.step)) return 'не сказано, на каком шаге человек споткнётся (step)';
     if (f.axis === 'file' && !text(f.layer)) return 'не назван слой (layer)';
+    if (f.axis === 'rules' && rules && !rules.has(f.req)) return text(f.req) ? `у бренда нет действующего правила ${f.req}` : 'не указано правило бренда (req: B1)';
     if (f.axis === 'brief' && f.basis !== 'brief') return 'замечание по брифу без номера требования';
     if (f.basis === 'brief') { if (!text(f.req)) return 'не указано требование'; if (!reqs) return 'сверка с брифом, а бриф не передан (--brief)'; if (!reqs.has(f.req)) return `в брифе нет ${f.req}`; }
     else if (f.basis === 'measured') {
@@ -193,7 +196,7 @@ function gate(files) {
     const near = (g) => g.image === f.image && g.axis === f.axis && Math.hypot(g.x - f.x, g.y - f.y) < 4;
     // Та же беда: то же требование, то же измерение или тот же заголовок. Просто соседнее место не в счёт.
     const same = (g) => near(g) && g.fixed !== true && (g.title.trim().toLowerCase() === f.title.trim().toLowerCase()
-      || (g.basis === f.basis && (f.basis === 'brief' ? g.req === f.req : f.axis === 'ux' ? g.rule === f.rule : f.axis === 'file' ? g.layer === f.layer : f.basis === 'measured' && g.measure?.type === f.measure.type)));
+      || (g.basis === f.basis && (f.basis === 'brief' || (f.axis === 'rules' && f.req) ? g.req === f.req : f.axis === 'ux' ? g.rule === f.rule : f.axis === 'file' ? g.layer === f.layer : f.basis === 'measured' && g.measure?.type === f.measure.type)));
     const known = before.find(same);
     if (known?.answer === 'keep') return `дизайнер уже ответил: так задумано (${known.id})`;
     if (known) return `уже записано как ${known.id}`;

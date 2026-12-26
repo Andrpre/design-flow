@@ -1,12 +1,13 @@
 import { drawBlocks } from '../blocks/index.mjs';
 import { date, esc } from '../core/html.mjs';
 import { part } from '../core/paint.mjs';
-import { TURN, currentStage, openStage, turnOf } from '../core/task.mjs';
+import { TURN, currentStage, nameOf, openStage, turnOf } from '../core/task.mjs';
 import { requirement, row, rows, soon, trouble } from '../parts.mjs';
 
 function turn(t) {
-  const text = t.closedAt ? `Закончили ${date(t.closedAt)}` : t.turn?.text || 'Агент не записал, чей ход';
-  const say = t.turn?.say && !t.closedAt ? `<div class="say"><p>Например, скажите агенту</p><q>${esc(t.turn.say)}</q><button data-copy="${esc(t.turn.say)}">Скопировать</button></div>` : '';
+  const text = t.archivedAt ? (t.closedAt ? `Закончили ${date(t.closedAt)}` : 'Убрали незаконченной') : t.closedAt ? `Закончили ${date(t.closedAt)}` : t.turn?.text || 'Агент не записал, чей ход';
+  const phrase = t.archivedAt ? `Верни из архива «${nameOf(t)}»` : !t.closedAt && t.turn?.say;
+  const say = phrase ? `<div class="say"><p>${t.archivedAt ? 'Чтобы вернуть, скажите агенту' : 'Например, скажите агенту'}</p><q>${esc(phrase)}</q><button data-copy="${esc(phrase)}">Скопировать</button></div>` : '';
   return `<p>${TURN[turnOf(t)]}</p><h2>${esc(text)}</h2>${say}`;
 }
 

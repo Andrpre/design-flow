@@ -1,6 +1,6 @@
 // Что доска знает о задаче, кроме самих данных: чей ход и какой этап открыт.
-export const TURN = { you: 'Ваш ход', agent: 'Работает агент', wait: 'Ждём других', done: 'Завершена', bad: 'Не читается' };
-export const turnOf = (t) => (t.error ? 'bad' : t.closedAt ? 'done' : { designer: 'you', agent: 'agent', others: 'wait' }[t.turn?.who] || 'agent');
+export const TURN = { you: 'Ваш ход', agent: 'Работает агент', wait: 'Ждём других', done: 'Завершена', stored: 'В архиве', bad: 'Не читается' };
+export const turnOf = (t) => (t.error ? 'bad' : t.archivedAt ? 'stored' : t.closedAt ? 'done' : { designer: 'you', agent: 'agent', others: 'wait' }[t.turn?.who] || 'agent');
 export const nameOf = (t) => t.title || t.id;
 
 export function currentStage(t) {

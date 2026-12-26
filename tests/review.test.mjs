@@ -134,3 +134,11 @@ test('region предупреждает, если контрастнее тек�
   assert.match(review(d, 'region', 'l.png', '0,0,100,100').out, /Внимание[^\n]*#4D6B5D/);
   png(path.join(d, 'a.png')); assert.doesNotMatch(review(d, 'region', 'a.png', '0,8,100,14').out, /Внимание/);
 });
+
+test('правило бренда проверяется по номеру, отменённое не считается', () => {
+  const d = tmp(), f = { image: 'Э', x: 5, y: 5, title: 'Т', text: 'Т', fix: 'П', axis: 'rules', basis: 'seen', weight: 'minor' };
+  fs.writeFileSync(path.join(d, 'e.png'), 'x');
+  fs.writeFileSync(path.join(d, 'brand.md'), '# О\n\n## Правила\n- B1: Раз\n- B4: Два\n\n## Особенности\n- B2: Три\n\n## Больше не действует\n- B3: Четыре\n');
+  const gate = (req) => { fs.writeFileSync(path.join(d, 'f.json'), JSON.stringify({ images: { Э: path.join(d, 'e.png') }, findings: [{ ...f, req }] })); return review(d, 'gate', 'f.json', '--brand', 'brand.md').out; };
+  assert.match(gate('B4'), /Осталось: 1/); assert.match(gate('B2'), /нет действующего правила B2/); assert.match(gate('B3'), /нет действующего правила B3/); assert.match(gate(), /не указано правило/);
+});

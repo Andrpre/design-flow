@@ -3,33 +3,28 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Доска дизайна</title>
-<meta name="theme-color" content="#cbbfe0">
+<title>design-flow</title>
+<meta name="theme-color" content="#f5f5f6">
 <script type="module" src="/ui/main.mjs"></script>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="/ui/styles/fonts.css">
 <link rel="stylesheet" href="/ui/styles/tokens.css">
 <link rel="stylesheet" href="/ui/styles/base.css">
 <link rel="stylesheet" href="/ui/styles/shell.css">
-<link rel="stylesheet" href="/ui/styles/parts.css">
-<link rel="stylesheet" href="/ui/styles/screens.css">
-<link rel="stylesheet" href="/ui/styles/blocks.css">
+<link rel="stylesheet" href="/ui/styles/page.css">
 </head>
 <body>
-<a class="skip" href="#content">К содержанию задачи</a>
-<div class="shell">
-  <nav class="side" aria-label="Задачи">
-    <p class="logo"><svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="14" cy="20" r="12" fill="#ffa25e"/><path d="M26 8a12 12 0 0 1 0 24 17 17 0 0 0 0-24Z" fill="#a9a2f5"/></svg><span translate="no">design-flow</span></p>
-    <ul id="tasks"></ul>
-    <p class="hint" id="hint"></p>
-  </nav>
-  <main id="content" tabindex="-1">
-    <header>
-      <div><h1 id="title"></h1><p id="kind"></p></div>
-      <nav class="tabs" id="tabs" aria-label="Разделы задачи"></nav>
-    </header>
-    <div id="view"></div>
-  </main>
+<a class="skip" href="#content">К содержанию</a>
+<nav class="side" id="side" aria-label="Задачи и бренды">
+  <p class="logo"><svg viewBox="0 0 26 18" aria-hidden="true"><circle cx="17" cy="9" r="8" fill="#a9a0f5"/><circle cx="9" cy="9" r="9" fill="#ff9a56"/></svg><span translate="no">design-flow</span></p>
+  <div class="switch" id="switch"></div>
+  <ul class="list" id="list"></ul>
+  <div class="archive" id="archive"></div>
+  <p class="off" id="off" hidden>Доска остановлена. Попросите агента открыть её снова: /design-ui</p>
+</nav>
+<div class="page" id="content" tabindex="-1">
+  <header id="head"></header>
+  <div class="body"><main id="main"></main><aside id="aside" aria-label="Подробности"></aside></div>
 </div>
 <dialog id="zoom" aria-label="Изображение крупно"></dialog>
 <p class="sr" id="live" aria-live="polite"></p>

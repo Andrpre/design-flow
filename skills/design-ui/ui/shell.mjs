@@ -1,62 +1,59 @@
-// Оболочка: список задач, шапка с вкладками, подсказка внизу. Содержимое рисуют разделы.
-import { esc } from './core/html.mjs';
-import { $, paint, part, patch } from './core/paint.mjs';
+// Оболочка: боковая панель и выбор страницы по адресу. Содержимое рисуют страницы из screens/.
+import { $, patch } from './core/dom.mjs';
+import { dossier } from './core/dossier.mjs';
+import { count, esc } from './core/html.mjs';
 import { preload } from './core/images.mjs';
-import { TURN, nameOf, turnOf } from './core/task.mjs';
-import { SCREENS, screenBy } from './screens/index.mjs';
+import { to } from './core/links.mjs';
+import { empty, icon, mono, trouble } from './parts.mjs';
+import { SCREENS } from './screens/index.mjs';
+import { head, nameOf, place } from './screens/head.mjs';
 
-/** Адрес: #<задача>/<раздел>. */
-export function where(tasks) {
-  const [id, screen] = location.hash.slice(1).split('/');
-  const t = tasks.find((x) => x.id === id) || tasks[0], s = screenBy(screen);
-  return { t, screen: !s.has || (!t.error && s.has(t)) ? s : SCREENS[0] };
+/** Что открыто: бренд или задача со страницей. Незнакомый адрес ведёт к первой задаче. */
+export function where({ tasks, brands }, hash) {
+  const [, kind, id, screen = 'task', ...args] = hash.split('/');
+  if (kind === 'b') { const brand = brands.find((b) => b.id === id) || brands[0]; if (brand) return { screen: 'brand', brand, args: [] }; }
+  const t = (kind === 't' && tasks.find((x) => x.id === id)) || tasks.find((x) => !x.archivedAt) || tasks[0];
+  return { t, screen: ['shot', 'letter'].includes(screen) ? screen : 'task', brand: brands.find((b) => b.id === t?.brand), args };
 }
-let archive = false; // раскрыт ли архив в списке
+
+let archive = false; // раскрыт ли архив
 export const toggleArchive = () => { archive = !archive; };
+let last = null; // задача, к которой вернёт переключатель
 
-const card = (many) => (t) => `<li><a href="#${t.id}/${SCREENS[0].id}" data-id="${t.id}"><span class="cover">${t.cover ? `<img src="${esc(t.cover)}" alt="">` : esc([...String(nameOf(t))][0].toUpperCase())}</span><span class="name"><span>${esc(nameOf(t))}</span>${many && t.brand ? `<em>${esc(t.brand.name)}</em>` : ''}<small class="${turnOf(t)}">${TURN[turnOf(t)]}</small></span></a></li>`;
-
-function side(tasks, t) {
-  const live = tasks.filter((x) => !x.archivedAt), open = live.filter((x) => !x.closedAt), closed = live.filter((x) => x.closedAt), stored = tasks.filter((x) => x.archivedAt), strip = $('#tasks'), scroll = strip.scrollLeft;
-  const focus = strip.contains(document.activeElement) && document.activeElement.dataset.id, shown = archive || Boolean(t.archivedAt);
-  const one = card(new Set(tasks.map((x) => x.brand?.id).filter(Boolean)).size > 1); // бренд подписан, когда их несколько
-  const shelf = stored.length ? `<li class="shelf"><button data-archive data-id="/archive" aria-expanded="${shown}">Архив<span>${stored.length}</span></button></li>${shown ? stored.map(one).join('') : ''}` : '';
-  if (patch(strip, open.map(one).join('') + (closed.length ? `<li class="group">Завершённые</li>${closed.map(one).join('')}` : '') + shelf)) {
-    strip.scrollLeft = scroll; if (focus) strip.querySelector(`[data-id="${focus}"]`)?.focus({ preventScroll: true });
-  }
-  strip.querySelectorAll('a').forEach((a) => (a.dataset.id === t.id ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
-  const on = strip.querySelector('[aria-current]').parentElement;
-  if (strip._on !== t.id && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = on.offsetLeft - strip.offsetLeft;
-  strip._on = t.id;
+function side({ tasks, brands }, at) {
+  const on = at.screen === 'brand', here = (x) => (x === (on ? at.brand : at.t) ? ' aria-current="page"' : '');
+  if (!on) last = at.t;
+  const back = tasks.find((x) => x.id === last?.id) || tasks.find((x) => !x.archivedAt) || tasks[0], ofBrand = on ? at.brand : at.brand || brands[0];
+  const line = (t) => `<li><a href="${to.task(t)}"${here(t)}><span>${esc(nameOf(t))}<small>${esc(brands.find((b) => b.id === t.brand)?.name || 'Без бренда')}</small></span><em>${esc(t.archivedAt ? '' : place(t))}</em></a></li>`;
+  const mark = (b) => `<li><a href="${to.brand(b)}"${here(b)}>${mono(b)}<span>${esc(b.name)}<small>${count(tasks.filter((t) => t.brand === b.id).length, 'задача', 'задачи', 'задач')}</small></span></a></li>`;
+  const stored = tasks.filter((x) => x.archivedAt), open = archive || Boolean(at.t?.archivedAt);
+  $('#switch').hidden = !brands.length;
+  patch($('#switch'), brands.length ? `<a href="${back ? to.task(back) : '#/'}"${on ? '' : ' aria-current="true"'}>Задачи</a><a href="${to.brand(ofBrand)}"${on ? ' aria-current="true"' : ''}>Бренды</a>` : '');
+  patch($('#list'), on ? brands.map(mark).join('') : tasks.filter((x) => !x.archivedAt).map(line).join(''));
+  patch($('#archive'), !on && stored.length ? `<button data-archive data-key="archive" aria-expanded="${open}">${icon('box')}<span>Архив</span><em>${stored.length}</em></button>${open ? `<ul class="list">${stored.map(line).join('')}</ul>` : ''}` : '');
 }
 
-function header(title, kind, tabs) {
-  $('#title').textContent = title; $('#kind').textContent = kind || '';
-  $('#tabs').hidden = !tabs; patch($('#tabs'), tabs);
+function page(data, at) {
+  if (at.screen === 'brand') return SCREENS.brand.render({ ...at, data });
+  const { t } = at;
+  if (!t) return { title: 'Задач пока нет', head: head({ title: 'Задач пока нет' }), main: empty('Начните с чата', 'Напишите агенту /design-task и опишите задачу своими словами.'), aside: '' };
+  if (t.error) return { title: nameOf(t), head: head({ title: nameOf(t) }), main: trouble(`Задача не читается. ${t.error}`), aside: '' };
+  const all = { ...at, data, d: dossier(t) };
+  return SCREENS[at.screen].render(all) || SCREENS.task.render(all);
 }
-const message = (title, ...text) => ({ cls: 'one', parts: [part('empty', 'section', `<h2>${title}</h2>${text.map((p) => `<p>${p}</p>`).join('')}`)] });
 
 let shown = '', run = 0;
 /** fresh: данные обновились сами, а не дизайнер что-то открыл. */
-export async function render(tasks, fresh = false) {
-  const me = ++run, view = $('#view');
-  if (!tasks.length) {
-    header('Задач пока нет', '', ''); patch($('#tasks'), ''); shown = '';
-    return paint(view, message('Начните с чата', 'Напишите агенту /design-task и опишите задачу своими словами. Она появится здесь сама.'));
-  }
-  const { t, screen } = where(tasks), key = `${t.id}/${screen.id}`;
-  if (!t.error && screen.images) await preload(screen.images(t));
-  if (me !== run) return; // пока грузились картинки, открыли другое
-  side(tasks, t);
-  header(nameOf(t), [t.brand?.name, t.kind].filter(Boolean).join(' · '), t.error ? '' : SCREENS.filter((s) => !s.has || s.has(t)).map((s) => `<a href="#${t.id}/${s.id}" ${s === screen ? 'aria-current="page"' : ''}>${s.name}</a>`).join(''));
-  document.title = `${nameOf(t)} — доска дизайна`;
-  if (t.error) paint(view, message('Задача не читается', esc(t.error), 'Попросите агента проверить её файлы.'));
-  else paint(view, screen.render(t), fresh && key === shown);
-  if (key !== shown) { $('#content').scrollTop = 0; if (shown) $('#live').textContent = `${nameOf(t)}: ${screen.name}`; } else if (fresh) $('#live').textContent = 'Доска обновилась';
+export async function render(data, fresh = false) {
+  const me = ++run, at = where(data, location.hash);
+  let p = page(data, at);
+  if (p.images?.length) { await preload(p.images); if (me !== run) return; p = page(data, at); } // размеры узнали, пока грузились; открыли другое — выходим
+  side(data, at);
+  const changed = [patch($('#head'), p.head), patch($('#main'), p.main), patch($('#aside'), p.aside)].some(Boolean);
+  $('#aside').hidden = !p.aside; document.title = `${p.title} — design-flow`;
+  const key = [at.screen, at.t?.id || at.brand?.id, at.args[0]].join('/');
+  if (key !== shown) { $('#content').scrollTop = 0; if (matchMedia('(max-width: 860px)').matches) scrollTo(0, 0); if (shown) $('#live').textContent = p.title; document.querySelector('#list [aria-current]')?.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } else if (fresh && changed) $('#live').textContent = 'Данные обновились';
   shown = key;
 }
 
-export function connection(alive) {
-  $('#hint').textContent = alive ? 'Доска только показывает. Менять задачу нужно в чате с вашим агентом.' : 'Доска остановлена, на экране последние данные. Попросите агента открыть её снова: /design-ui';
-  $('#hint').classList.toggle('off', !alive);
-}
+export const connection = (alive) => { $('#off').hidden = alive; };

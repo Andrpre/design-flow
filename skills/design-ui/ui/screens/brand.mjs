@@ -1,24 +1,26 @@
-// Что агент помнит о бренде во всех его задачах.
-import { esc, isWeb } from '../core/html.mjs';
-import { part } from '../core/paint.mjs';
-import { link, row, rows } from '../parts.mjs';
+// Бренд: что о нём помнит агент, его задачи и файлы.
+import { date, esc } from '../core/html.mjs';
+import { dossier } from '../core/dossier.mjs';
+import { to } from '../core/links.mjs';
+import { box, empty, iconOf, item, mono, prose, row } from '../parts.mjs';
+import { nameOf, place } from './head.mjs';
 
-// Адреса в тексте становятся ссылками, остальное экранируется.
-const text = (s) => s.split(/(https?:\/\/[^\s<>"«»)]+)/).map((x) => (isWeb(x) ? link(x, x.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48)) : esc(x))).join('');
-function line(s) {
-  const m = /^(B\d+): (.*?)(?:\. Почему: (.*?))?(?: \((\d{4}-\d\d-\d\d[^)]*)\)(.*))?$/.exec(s);
-  return m ? row(`${esc(m[1])}. ${text(m[2])}`, text([m[3], m[5]?.replace(/^\. /, '')].filter(Boolean).join('. '))) : `<li><span class="fact">${text(s)}</span></li>`;
+/** «B3: Цены без копеек. Почему: так на кассах (2026-12-24, zadacha)» → правило и причина. */
+function rule(s) {
+  const m = /^B\d+: (.*?)(?:\. Почему: (.*?))?(?: \(\d{4}-\d\d-\d\d[^)]*\)(.*))?$/.exec(s); if (!m) return prose(s);
+  const more = [m[2], m[3]?.replace(/^\. /, '').replace(/ B\d+, (\d{4}-\d\d-\d\d)/, (_, d) => ` новое правило с ${date(d)}`)].filter(Boolean).join('. ');
+  return `${prose(m[1])}${more ? `<small>${prose(more)}</small>` : ''}`;
 }
+const cover = (t) => (t.error ? null : dossier(t).shots.map((s) => s.versions.at(-1)).filter((v) => v.url).at(-1));
 
 export default {
-  id: 'brand', name: 'Бренд',
-  has: (t) => Boolean(t.brand),
-  render(t) {
-    const b = t.brand;
-    if (!b?.sections.length) return { cls: 'one', parts: [part('empty', 'section', b?.missing ? '<h2>Память бренда не нашлась</h2><p>Попросите агента проверить задачу.</p>' : '<h2>Пока пусто</h2><p>Агент запишет сюда дизайн-систему, правила и особенности бренда. Они пригодятся в следующих задачах.</p>')] };
-    return { cls: 'context', parts: [
-      part('goal', 'section', `<h2>${esc(b.name)}</h2><p>Агент помнит это во всех задачах бренда.</p>`),
-      ...b.sections.map((s) => part('', 'section', `<h2>${esc(s.title)}</h2>${rows(s.items.map(line).join(''))}`)),
-    ] };
+  render({ brand: b, data }) {
+    const tasks = data.tasks.filter((t) => t.brand === b.id).sort((x, y) => Boolean(x.archivedAt) - Boolean(y.archivedAt));
+    const card = (t) => { const c = cover(t); return `<li><a class="card" href="${to.task(t)}"><span class="cover">${c ? `<img src="${esc(c.url)}" alt="">` : ''}</span><span>${esc(nameOf(t))}<small>${esc(t.archivedAt ? `В архиве с ${date(t.archivedAt)}` : place(t))}</small></span></a></li>`; };
+    return {
+      title: b.name, head: `<div class="title brand">${mono(b, 'big')}<h1>${esc(b.name)}</h1></div>`,
+      main: b.sections.length ? `<div class="doc">${b.sections.map((s) => row(s.title, s.items.map(rule))).join('')}</div>` : b.missing ? empty('Файл бренда не нашёлся', `Нет brands/${b.id}/brand.md`) : empty('Пока пусто', 'Правила и особенности бренда появятся здесь по ходу работы.'),
+      aside: box('Задачи', tasks.map(card).join('')) + box('Файлы', b.files.map((f) => item({ name: iconOf(f.title), title: f.title, href: f.url })).join('')),
+    };
   },
 };

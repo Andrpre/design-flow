@@ -1,29 +1,41 @@
-// Общие кусочки разметки для экранов и блоков.
+// Общие кусочки разметки для страниц.
 import { esc, isWeb } from './core/html.mjs';
 import { sizeOf } from './core/images.mjs';
 
-const FROM = { designer: 'Дизайнер', agent: 'Сделал агент', reference: 'Референс', generator: 'Генератор' };
+const ICONS = {
+  text: '<path d="M5 3h7l3 3v11H5z"/><path d="M8 9h4M8 12h4"/>', mail: '<rect x="3" y="5" width="14" height="10.5" rx="1.5"/><path d="m3.5 6 6.5 5 6.5-5"/>',
+  image: '<rect x="3" y="4" width="14" height="12" rx="1.5"/><circle cx="7.5" cy="8" r="1.2"/><path d="m4 15 4-4 3 3 2-2 3.5 3.5"/>', clock: '<circle cx="10" cy="10" r="6.5"/><path d="M10 6.500V10l2.300 1.500"/>',
+  link: '<path d="M8.500 11.500a3 3 0 0 0 4.300 0l2.500-2.500a3 3 0 0 0-4.300-4.300l-.8.8"/><path d="M11.500 8.500a3 3 0 0 0-4.300 0L4.700 11A3 3 0 0 0 9 15.300l.8-.8"/>',
+  box: '<path d="M3.500 7.500h13V16h-13zM3 4h14v3.500H3zM8 10.500h4"/>', right: '<path d="m8 5 5 5-5 5"/>', check: '<path d="m4.500 10.500 3.500 3.500 7.500-8"/>',
+};
+export const icon = (name) => `<svg class="icon" viewBox="0 0 20 20" aria-hidden="true">${ICONS[name]}</svg>`;
+export const iconOf = (name) => (/\.(png|jpe?g|webp|gif|avif|svg)(\?|$)/i.test(name || '') ? 'image' : 'text');
 
-export const link = (href, text) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(text)}</a>`;
-/** kind: on — решено, hot — ждёт дизайнера, hold — отложено, пусто — остальное. */
-export const chip = (text, kind = '') => `<span class="chip ${kind}">${esc(text)}</span>`;
-/** title, text и extra — готовая разметка: пропустите данные через esc. */
-export const row = (title, text, extra = '') => `<li><b>${title}</b>${text ? `<span>${text}</span>` : ''}${extra}</li>`;
-export const rows = (html, cls = '') => `<ul class="rows${cls ? ` ${cls}` : ''}">${html}</ul>`;
-export const subtitle = (html) => `<h3 class="sub">${html}</h3>`;
-export const requirement = (r) => `${esc(r.text)}${r.guess ? ' <span class="guess">предположение</span>' : ''}`;
-export const trouble = (title, text) => `<div class="trouble"><h3>${esc(title)}</h3><p>${esc(text)}</p></div>`;
-export const soon = (title, text) => `<div class="soon"><h2>${esc(title)}</h2><p>${esc(text)}</p></div>`;
-export const slot = (text) => `<div class="slot"><span>${esc(text)}</span></div>`;
+const out = (href, html) => `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${html}</a>`;
+/** Текст из файла: адреса становятся ссылками, остальное экранируется. */
+export const prose = (s) => String(s ?? '').split(/(https?:\/\/[^\s<>"«»)]+)/).map((x) => (isWeb(x) ? out(x, esc(x.replace(/^https?:\/\/(www\.)?/, '').slice(0, 48))) : esc(x))).join('');
 
-/** Картинка, которая открывается крупно, или объяснение, почему её нет. */
-export function picture(p) {
-  if (!p) return '';
-  if (!p.url) return slot(`Нет файла: ${p.label || p.file || 'картинка'}`);
-  const s = sizeOf(p.url);
-  if (s === null) return slot(`Не открывается: ${p.label || p.file}`);
-  return `<button class="pic" data-zoom="${esc(p.url)}" data-label="${esc(p.label)}" aria-label="Открыть крупно: ${esc(p.label)}"><img src="${esc(p.url)}" alt="${esc(p.label)}"${s ? ` width="${s[0]}" height="${s[1]}"` : ''}></button>`;
+/** Знак бренда: логотип из его папки или первая буква. */
+export const mono = (b, cls = '') => `<span class="mono ${cls}" aria-hidden="true">${b.logo ? `<img src="${esc(b.logo)}" alt="">` : esc([...b.name][0].toUpperCase())}</span>`;
+
+/** Строка документа: подпись слева, текст справа. items — готовая разметка. */
+export const row = (title, items, cls = '') => `<section class="row ${cls}"><h2>${esc(title)}</h2><ul>${items.map((x) => `<li>${x}</li>`).join('')}</ul></section>`;
+export const box = (title, html) => (html ? `<section class="box"><h2>${esc(title)}</h2><ul>${html}</ul></section>` : '');
+/** Материал или файл: значок, название, пометка справа. here — страница доски, иначе новое окно. */
+export function item({ name, title, href, here, note, meta, cls = '' }) {
+  const html = `${icon(name)}<span>${esc(title)}${note ? `<small>${esc(note)}</small>` : ''}</span>${meta ? `<em>${esc(meta)}</em>` : ''}`;
+  return `<li class="item ${cls}">${!href ? `<div>${html}</div>` : here ? `<a href="${esc(href)}">${html}</a>` : out(href, html)}</li>`;
 }
-/** Откуда картинка. У чужих и сгенерированных виден источник. */
-export const origin = (p) => (p?.source ? `${FROM[p.from] || 'Источник'}: ${isWeb(p.source) ? link(p.source, new URL(p.source).hostname) : esc(p.source)}` : esc(FROM[p?.from] || ''));
-export const figure = (p) => `<figure>${picture(p)}<figcaption><h3>${esc(p.label)}</h3><p>${origin(p)}</p></figcaption></figure>`;
+export const trouble = (text) => `<p class="trouble">${esc(text)}</p>`;
+export const empty = (title, text) => `<div class="empty"><h2>${esc(title)}</h2><p>${esc(text)}</p></div>`;
+const slot = (text) => `<div class="slot">${esc(text)}</div>`;
+export const FROM = { designer: 'макет дизайнера', agent: 'собрал агент' };
+
+const lost = (p) => (!p.url ? `Нет файла: ${p.label || p.file}` : sizeOf(p.url) === null ? `Не открывается: ${p.label || p.file}` : '');
+/** Миниатюра-ссылка на страницу макета. */
+export function thumb(p, href, name) {
+  const s = sizeOf(p.url), ratio = s ? Math.min(3, Math.max(0.4, s[0] / s[1])) : 0.7;
+  return `<li style="--ratio:${ratio.toFixed(3)}"><a href="${esc(href)}">${lost(p) ? slot(lost(p)) : `<img src="${esc(p.url)}" alt="">`}<span>${esc(name)}<small>${FROM[p.from] || ''}</small></span></a></li>`;
+}
+/** Макет крупно, по нажатию — на весь экран. */
+export const picture = (p, name) => (lost(p) ? slot(lost(p)) : `<button class="pic" data-zoom="${esc(p.url)}" data-label="${esc(name)}" data-key="zoom" aria-label="Открыть крупно: ${esc(name)}"><img src="${esc(p.url)}" alt="${esc(name)}"></button>`);

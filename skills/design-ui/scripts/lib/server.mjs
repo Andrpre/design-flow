@@ -28,9 +28,9 @@ export function handler(root, port, touch) {
         const f = realInside(UI, p === '/' ? 'index.html' : p.slice(4)); if (!f) return send(404, 'Нет такой страницы');
         return send(200, fs.readFileSync(f), { 'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Content-Security-Policy': PAGE });
       }
-      const m = /^\/files\/([^/]+)\/(.+)$/.exec(p);
-      if (m && ID.test(m[1]) && !m[2].split(/[\\/]/).some((s) => s.startsWith('.'))) {
-        const f = realInside(path.join(root, 'tasks', m[1]), m[2]);
+      const m = /^\/(?:files\/([^/]+)|brands\/([^/]+)(?=\/files\/))\/(.+)$/.exec(p), id = m?.[1] || m?.[2]; // у бренда отдаём только files/
+      if (m && ID.test(id) && !m[3].split(/[\\/]/).some((s) => s.startsWith('.'))) {
+        const f = realInside(path.join(root, m[1] ? 'tasks' : 'brands', id, m[1] ? '' : 'files'), m[1] ? m[3] : m[3].slice(6));
         if (f) {
           const type = SHOW[path.extname(f).toLowerCase()];
           const head = { 'Content-Type': type || 'application/octet-stream', 'Content-Length': fs.statSync(f).size };

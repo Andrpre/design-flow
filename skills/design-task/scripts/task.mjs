@@ -10,7 +10,7 @@ const HELP = `Использование: node task.mjs <команда> [зад
   list [--brand ID] [--archive]                  задачи и чей ход; --archive показывает архив
   new --title T --kind K [--id ID] [--brand ID]  создать задачу
   show <задача>                                  состояние задачи
-  turn <задача> designer|agent|others --text T [--say S]
+  turn <задача> designer|agent|others --text T
   route <задача> --stages "id:Название, …"       предложить маршрут (последний этап: handoff)
   approve <задача>                               дизайнер подтвердил бриф и маршрут
   stage <задача> <этап> now|done                 начать или закончить этап
@@ -39,7 +39,7 @@ const HELP = `Использование: node task.mjs <команда> [зад
 const WHO = { designer: 'ход дизайнера', agent: 'работает агент', others: 'ждём других' };
 const fail = (m) => { console.error(`Ошибка: ${m}`); process.exit(1); };
 const { values: o, positionals } = (() => {
-  const opt = Object.fromEntries(['title', 'kind', 'id', 'text', 'say', 'stages', 'file', 'link', 'note', 'to', 'why', 'root', 'brand', 'task', 'decision', 'instead'].map((k) => [k, { type: 'string' }]));
+  const opt = Object.fromEntries(['title', 'kind', 'id', 'text', 'stages', 'file', 'link', 'note', 'to', 'why', 'root', 'brand', 'task', 'decision', 'instead'].map((k) => [k, { type: 'string' }]));
   try { return parseArgs({ allowPositionals: true, options: { ...opt, waiting: { type: 'boolean' }, anyway: { type: 'boolean' }, archive: { type: 'boolean' }, special: { type: 'boolean' }, help: { type: 'boolean' } } }); } catch (e) { return fail(e.message); }
 })();
 const [cmd, ...args] = positionals;
@@ -228,7 +228,7 @@ const COMMANDS = {
     if (fs.existsSync(dir)) fail(`папка ${id} уже есть. Задайте другой --id`);
     for (const d of ['context', 'stages', 'export']) fs.mkdirSync(path.join(dir, d), { recursive: true });
     const now = new Date().toISOString();
-    write(path.join(dir, 'task.json'), { format: 1, id, title: o.title, kind: o.kind, brand: o.brand || null, turn: { who: 'agent', text: 'Собирает контекст', say: null }, route: { approved: false, stages: [] }, sources: [], questions: [], decisions: [], createdAt: now, updatedAt: now, closedAt: null, archivedAt: null });
+    write(path.join(dir, 'task.json'), { format: 1, id, title: o.title, kind: o.kind, brand: o.brand || null, turn: { who: 'agent', text: 'Собирает контекст' }, route: { approved: false, stages: [] }, sources: [], questions: [], decisions: [], createdAt: now, updatedAt: now, closedAt: null, archivedAt: null });
     console.log(`Задача создана: ${id}\n${dir}`);
     if (o.brand) console.log(`Прочитайте память бренда: ${brandFile(findRoot(), o.brand)}`);
     else if (brands.length) console.log(`Бренд не указан. Есть: ${brands.join(', ')}. Указать: brand set ${id} <бренд>`);
@@ -245,7 +245,7 @@ const COMMANDS = {
     const x = open(); need('text');
     if (!WHO[args[1]]) fail(`чей ход: ${Object.keys(WHO).join(' | ')}`);
     if (x.t.closedAt) fail('задача завершена. Чтобы вернуться к ней: stage <задача> <этап> now');
-    x.t.turn = { who: args[1], text: o.text, say: o.say || null };
+    x.t.turn = { who: args[1], text: o.text };
     save(x, `Теперь ${WHO[args[1]]}: ${o.text}`);
   },
   route() {
@@ -284,7 +284,7 @@ const COMMANDS = {
       if (e.length) fail(`этап не готов:\n  ${e.join('\n  ')}`);
       st[i].status = 'done';
     } else fail('статус: now или done');
-    if (x.t.closedAt) { x.t.closedAt = null; x.t.turn = { who: 'agent', text: st[i].name, say: null }; }
+    if (x.t.closedAt) { x.t.closedAt = null; x.t.turn = { who: 'agent', text: st[i].name }; }
     save(x, `${st[i].name}: ${args[2] === 'now' ? 'начат' : 'готов'}${args[2] === 'done' && st[i + 1] ? `. Следующий: ${st[i + 1].id}` : ''}`);
   },
   source() {

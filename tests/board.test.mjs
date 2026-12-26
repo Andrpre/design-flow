@@ -16,7 +16,7 @@ const put = (f, s) => { fs.mkdirSync(path.dirname(path.join(root, f)), { recursi
 // http.request, а не fetch: fetch сам нормализует «..» и не даёт подменить Host.
 let port;
 const get = (p, { headers = {}, method = 'GET' } = {}) => new Promise((ok, no) => { http.request({ host: '127.0.0.1', port, path: p, method, headers }, (r) => { let b = ''; r.on('data', (c) => { b += c; }).on('end', () => ok({ code: r.statusCode, head: r.headers, body: b })); }).on('error', no).end(); });
-const data = async () => JSON.parse((await get('/api/board')).body).tasks;
+const all = async () => JSON.parse((await get('/api/board')).body), data = async () => (await all()).tasks;
 
 test.before(() => {
   assert.ok(!board('start', '--root', root).ok); // не рабочая папка
@@ -25,7 +25,7 @@ test.before(() => {
   put('tasks/t/brief.md', '## Цель\nЦель\n\n## Замысел\n- Билет\n\n## Проверить\n- Экран после оплаты\n\n## Требования\n- R1: Раз (предположение)\n\n## Вкус\n### Так\n- Тихо\n### Не так\n- Громко\n');
   put('tasks/t/stages/layout/a b.png', 'x'); put('tasks/t/.secret', 's'); put('tasks/t/export/p.html', '<script>'); put('tasks/t/export/s.svg', '<svg/>');
   put('tasks/t/stages/layout/result.json', JSON.stringify({ title: 'М', blocks: [{ type: 'gallery', items: [{ file: 'a b.png', label: 'А', from: 'designer' }, { file: '../../../../tools.md', label: 'Б', from: 'designer' }] }] }));
-  put('tasks/broken/task.json', '{'); fs.symlinkSync(path.join(root, 'tools.md'), path.join(T, 'link.md'));
+  put('tasks/t/stages/feedback/result.json', JSON.stringify({ blocks: [{ type: 'list', items: [{ title: 'Л' }] }] })); put('tasks/broken/task.json', '{'); fs.symlinkSync(path.join(root, 'tools.md'), path.join(T, 'link.md'));
   task('route', 't', '--stages', 'layout:Макет, handoff:Передача');
   const r = board('start', '--root', root); assert.ok(r.ok, r.out); port = +/:(\d+)\//.exec(r.out)[1];
 });
@@ -34,8 +34,16 @@ test.after(() => { board('stop', '--root', root); });
 test('отдаёт задачи, а битый файл не мешает остальным', async () => {
   const [t, broken] = (await data()).sort((a, b) => !!a.error - !!b.error);
   assert.match(broken.error, /task\.json/);
-  assert.deepEqual(t.brief.reqs, [{ id: 'R1', text: 'Раз', guess: true }]); assert.deepEqual([t.brief.yes, t.brief.no], [['Тихо'], ['Громко']]); assert.deepEqual([t.brief.idea, t.brief.verify, t.brief.scene], [['Билет'], ['Экран после оплаты'], []]);
-  const [a, b] = t.stages[0].result.blocks[0].items; assert.equal((await get(a.url)).body, 'x'); assert.equal(b.url, null); assert.equal(t.cover, a.url);
+  assert.deepEqual(t.brief.map((x) => [x.title, ...x.items]), [['Цель', 'Цель'], ['Замысел', 'Билет'], ['Проверить', 'Экран после оплаты'], ['Требования', 'R1: Раз (предположение)'], ['Так', 'Тихо'], ['Не так', 'Громко']]);
+  const [a, b] = t.stages[0].blocks[0].items; assert.equal((await get(a.url)).body, 'x'); assert.equal(b.url, null); assert.ok(a.hash && a.date);
+  assert.deepEqual(t.stages.map((s) => [s.id, s.status]), [['layout', 'next'], ['handoff', 'next'], ['feedback', null]]); // результат этапа вне маршрута не теряется
+});
+
+test('бренды отдаются отдельно, наружу — только их файлы', async () => {
+  put('brands/orbita/brand.md', '# Орбита\n\n## Правила\n- B1: Раз\n'); put('brands/orbita/files/логотип.svg', '<svg/>');
+  const [b] = (await all()).brands; assert.deepEqual([b.name, b.sections, b.files.length], ['Орбита', [{ title: 'Правила', items: ['B1: Раз'] }], 1]);
+  assert.equal((await get(b.logo)).body, '<svg/>');
+  for (const p of ['/brands/orbita/brand.md', '/brands/orbita/files/../brand.md', '/brands/orbita/files/..%2fbrand.md', '/brands/orbita/files']) assert.equal((await get(p)).code, 404, p);
 });
 
 test('не отдаёт лишнего', async () => {

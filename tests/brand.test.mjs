@@ -81,6 +81,6 @@ test('доска показывает память бренда и не проп
   const { root, ok, file, md } = setup();
   ok('learn', 'orbita', '--text', 'Цены <img src=x>', '--why', 'https://x.ru/a');
   fs.writeFileSync(file, md().replace('## Дизайн-система\n', '## Дизайн-система\n- Orbita UI: https://www.figma.com/design/abc\n'));
-  const [t] = board(root).tasks; assert.equal(t.brand.name, 'Орбита'); assert.deepEqual(t.brand.sections.map((s) => s.title), ['Дизайн-система', 'Правила']);
-  const html = brandScreen.render(t).parts.map((p) => p.html).join(''); assert.doesNotMatch(html, /<img/); assert.match(html, /href="https:\/\/www\.figma\.com\/design\/abc"/); assert.match(html, /<b>B1\. Цены/);
+  const data = board(root), [brand] = data.brands; assert.equal(data.tasks[0].brand, 'orbita'); assert.equal(brand.name, 'Орбита'); assert.deepEqual(brand.sections.map((s) => s.title), ['Дизайн-система', 'Правила']);
+  const { main, aside } = brandScreen.render({ brand, data }); assert.doesNotMatch(main, /<img|B1/); assert.match(main, /href="https:\/\/www\.figma\.com\/design\/abc"/); assert.match(main, /Цены &lt;img/); assert.match(aside, /#\/t\/t"/);
 });

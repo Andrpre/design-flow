@@ -1,10 +1,9 @@
-// Разделы задачи, по порядку вкладок. Первый открывается сам.
-// Модуль раздела: { id, name, render(task) → { cls, tag?, parts }, images?(task) → данные, чьи картинки нужны до показа,
-// has?(task) → есть ли раздел у этой задачи }.
+// Страницы доски. Адрес: #/t/<задача>, #/t/<задача>/shot/<макет>/<версия>, #/t/<задача>/letter/<круг>, #/b/<бренд>.
+// Модуль страницы: render({ t, d, brand, data, args }) → { title, head, main, aside, images? }. head, main и aside — разметка.
+// t — задача, d — её досье из core/dossier.mjs, brand — бренд, args — хвост адреса. null вместо страницы — такой нет, покажем задачу.
 import brand from './brand.mjs';
-import context from './context.mjs';
-import log from './log.mjs';
-import state from './state.mjs';
+import letter from './letter.mjs';
+import shot from './shot.mjs';
+import task from './task.mjs';
 
-export const SCREENS = [state, context, brand, log];
-export const screenBy = (id) => SCREENS.find((s) => s.id === id) || SCREENS[0];
+export const SCREENS = { task, shot, letter, brand };

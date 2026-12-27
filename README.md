@@ -7,7 +7,7 @@
 
 Как должно выглядеть, решает дизайнер. Агент собирает контекст, проверяет макет, разбирает правки, а если попросят — собирает макет в редакторе. Вся работа идёт в чате с агентом, доска показывает состояние задачи и собранный контекст.
 
-> Статус: готовы скиллы `/design-setup`, `/design-task`, `/design-build`, `/design-review`, `/design-feedback` и `/design-ui`. На настоящих задачах ещё не обкатаны.
+> Статус: готовы скиллы `/design-setup`, `/design-task`, `/design-build`, `/design-review`, `/design-ux`, `/design-feedback` и `/design-ui`. На настоящих задачах ещё не обкатаны.
 
 ## Установка
 
@@ -31,6 +31,7 @@ npx skills add Andrpre/design-flow --skill '*' -g -a claude-code -y
   /design-build        по желанию: собрать макет, сколько угодно раз
   /design-review       проверка свежим взглядом
   /design-feedback     правки заказчика
+/design-ux             как сделать интерфейс удобным; сборка и проверка берут его сами
 /design-ui             посмотреть все задачи
 ```
 
@@ -86,6 +87,18 @@ npx skills add Andrpre/design-flow --skill '*' -g -a claude-code -y
 | `skills/design-review/scripts/review.mjs` | измерения по снимку и отсев недоказанного |
 
 Проверка удобства переделана из скилла `critique` проекта [Impeccable](https://github.com/pbakaus/impeccable), © Paul Bakaus, [Apache 2.0](skills/design-review/LICENSE-impeccable.txt).
+
+## Скилл `/design-ux`
+
+Правила удобного интерфейса: что главное на экране, как устроить форму, меню, таблицу, какие нужны состояния и что в них написать. `/design-build` читает его перед сборкой экрана, `/design-review` — при проверке удобства, а на баннерах и печати он не включается. Можно и просто спросить: «вкладки или список?». Стилей не предлагает, правила бренда и слова дизайнера для него главнее.
+
+| Файл | Что в нём |
+|---|---|
+| `skills/design-ux/SKILL.md` | когда нужен, что главнее, что отдаёт другим скиллам |
+| `skills/design-ux/references/screen.md` | любой экран: порядок, громкость, отступы, телефон, признаки сборки на автомате |
+| `skills/design-ux/references/` | ещё там: формы, навигация, данные, состояния |
+
+Переделан из [Impeccable](https://github.com/pbakaus/impeccable), © Paul Bakaus, [Apache 2.0](skills/design-ux/LICENSE-impeccable.txt), и [designer-skills](https://github.com/Owl-Listener/designer-skills), © MC Dean, [MIT](skills/design-ux/LICENSE-designer-skills.txt).
 
 ## Скилл `/design-feedback`
 

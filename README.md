@@ -90,15 +90,16 @@ npx skills add Andrpre/design-flow --skill '*' -g -a claude-code -y
 
 ## Скилл `/design-ux`
 
-Правила удобного интерфейса: что главное на экране, как устроить форму, меню, таблицу, какие нужны состояния и что в них написать. `/design-build` читает его перед сборкой экрана, `/design-review` — при проверке удобства, а на баннерах и печати он не включается. Можно и просто спросить: «вкладки или список?». Стилей не предлагает, правила бренда и слова дизайнера для него главнее.
+Правила удобного интерфейса: что главное на экране, как устроить форму, меню, таблицу, какие нужны состояния, какие слова нужны и какие лишние. `/design-build` читает его перед сборкой экрана, `/design-review` — при проверке удобства, а на баннерах и печати он не включается. Можно и просто спросить: «вкладки или список?». Стилей не предлагает, правила бренда и слова дизайнера для него главнее.
 
 | Файл | Что в нём |
 |---|---|
 | `skills/design-ux/SKILL.md` | когда нужен, что главнее, что отдаёт другим скиллам |
 | `skills/design-ux/references/screen.md` | любой экран: порядок, громкость, отступы, телефон, признаки сборки на автомате |
+| `skills/design-ux/references/text.md` | тексты: что убрать, сколько слов оставить, какими словами |
 | `skills/design-ux/references/` | ещё там: формы, навигация, данные, состояния |
 
-Переделан из [Impeccable](https://github.com/pbakaus/impeccable), © Paul Bakaus, [Apache 2.0](skills/design-ux/LICENSE-impeccable.txt), и [designer-skills](https://github.com/Owl-Listener/designer-skills), © MC Dean, [MIT](skills/design-ux/LICENSE-designer-skills.txt).
+Переделан из [Impeccable](https://github.com/pbakaus/impeccable), © Paul Bakaus, [Apache 2.0](skills/design-ux/LICENSE-impeccable.txt), и [designer-skills](https://github.com/Owl-Listener/designer-skills), © MC Dean, [MIT](skills/design-ux/LICENSE-designer-skills.txt). Тексты — из `ux-copy` набора [redaktura-skills](https://github.com/N1arko/redaktura-skills), Людмила Сарычева и Никита Архипов, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), с изменениями, а также [stop-describing-ui](https://github.com/artouc/stop-describing-ui), [unslop-ui](https://github.com/felipebasurto/unslop-ui) и [ux-writing-skill](https://github.com/content-designer/ux-writing-skill), [MIT](skills/design-ux/LICENSE-texts.txt).
 
 ## Скилл `/design-feedback`
 

@@ -44,21 +44,11 @@ const places = `<ul class="places">${[
   place('Доска', 'Смотрите', 'Что известно о задаче', page(18, 10, 84, 54, '<path class="f" d="M22 10h20v54H22a4 4 0 0 1-4-4V14a4 4 0 0 1 4-4Z"/><rect class="l" x="50" y="18" width="20" height="16" rx="2"/><rect class="l" x="75" y="18" width="20" height="16" rx="2"/><path class="g" d="M50 44h44M50 52h30"/>')),
 ].join('')}</ul>`;
 const memory = `<ol class="memory"><li>${art(page(38, 8, 44, 60, `<rect class="o" x="45" y="15" width="30" height="22" rx="2"/>${lines(45, 47, 30, 20)}`))}<h3>Задача</h3><p>«Цены пишем без копеек»</p></li><li class="core">${art('<path class="l" d="M36 6h48v64L60 54 36 70z"/><path class="k" d="M47 22h26M47 32h18"/>')}<h3>Память бренда</h3><p>Запомнит после вашего «да»</p></li><li>${art(page(20, 14, 34, 50, '<rect class="f" x="26" y="20" width="22" height="16" rx="2"/>') + page(66, 14, 34, 50, '<rect class="f" x="72" y="20" width="22" height="16" rx="2"/>') + tick(54, 62, 'l') + tick(100, 62, 'l'))}<h3>Следующие задачи</h3><p>Напоминать не нужно</p></li></ol>`;
-/* Обе колонки делают одно и то же: слова для разговора, команда — если агент не понял. */
-const SAY = [
-  ['Настрой design-flow', '/design-setup', 'один раз'],
-  ['Нужна афиша к Новому году', '/design-task'],
-  ['Собери макет', '/design-build'],
-  ['Проверь макет', '/design-review'],
-  ['Вот письмо заказчика', '/design-feedback'],
-  ['Сократи тексты на экране', '/design-ux'],
-  ['Открой доску', '/design-ui'],
-];
-const say = `<ul class="say"><li class="top"><b>Своими словами</b><b>или командой</b></li>${SAY.map(([text, code, note]) => `<li><p>${text}</p><code>${code}</code>${note ? `<small>${note}</small>` : ''}</li>`).join('')}</ul>`;
+const start = `<ol class="start"><li><code>/design-setup</code><p>Один раз: чем вы работаете</p></li><li><code>/design-task</code><p>Опишите задачу своими словами</p></li><li><code>/design-ui</code><p>Откройте доску, когда захотите</p></li></ol><p>Можно и без команд, своими словами: «Нужна афиша», «Проверь макет», «Открой доску».</p>`;
 
 export default {
   render: () => ({
     title: 'Как это работает', head: head({ title: 'Как это работает' }), aside: '',
-    main: `<div class="guide">${duo}${part('Путь задачи', `<ol class="steps">${STEPS.map(step).join('')}</ol><p class="loop"><span>Сколько угодно кругов</span></p>`)}${part('Что написать агенту', say)}<div class="pair">${part('Агент показал — и ждёт', chat)}${part('Где что происходит', places)}</div>${part('Сказали один раз — помнит всегда', memory)}${part('Восемь правил хорошей работы', `<ol class="rules">${RULES.map(rule).join('')}</ol>`)}</div>`,
+    main: `<div class="guide">${duo}${part('Путь задачи', `<ol class="steps">${STEPS.map(step).join('')}</ol><p class="loop"><span>Сколько угодно кругов</span></p>`)}<div class="pair">${part('Агент показал — и ждёт', chat)}${part('Где что происходит', places)}</div>${part('Сказали один раз — помнит всегда', memory)}${part('Восемь правил хорошей работы', `<ol class="rules">${RULES.map(rule).join('')}</ol>`)}${part('С чего начать', start)}</div>`,
   }),
 };

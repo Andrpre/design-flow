@@ -35,11 +35,12 @@
 .places { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; height: 100%; } .places li { padding: 20px 14px; background: var(--side); border-radius: var(--r-big); display: grid; align-content: center; justify-items: center; text-align: center; gap: 4px; } .places h3 { font-size: 17px; margin-top: 8px; }
 
 /* Память */
-.memory { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px; } .memory li { position: relative; padding: 20px 16px; border-radius: var(--r-big); background: var(--side); display: grid; justify-items: center; text-align: center; gap: 4px; } .memory .core { background: var(--bot-soft); } .memory p, .rules p, .start p { font-size: 14px; color: var(--muted); } .memory .core p { color: var(--ink); } .memory h3 { margin-top: 8px; }
+.memory { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 44px; } .memory li { position: relative; padding: 20px 16px; border-radius: var(--r-big); background: var(--side); display: grid; justify-items: center; text-align: center; gap: 4px; } .memory .core { background: var(--bot-soft); } .memory p, .rules p { font-size: 14px; color: var(--muted); } .memory .core p { color: var(--ink); } .memory h3 { margin-top: 8px; }
 .memory li + li::before { content: ""; position: absolute; left: -36px; top: 50%; width: 26px; border-top: 1.6px solid var(--ink); } .memory li + li::after { content: ""; position: absolute; left: -20px; top: calc(50% - 4px); width: 8px; height: 8px; border: solid var(--ink); border-width: 1.6px 1.6px 0 0; rotate: 45deg; }
 
 .rules { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px 24px; } .rules li { display: grid; align-content: start; gap: 5px; } .rules .art { max-width: none; height: 112px; padding: 16px 0; background: var(--side); border-radius: var(--r-big); margin-bottom: 8px; }
-.start { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; } .start li { display: grid; gap: 8px; align-content: start; } .start code { font-size: 16px; padding: 9px 13px; background: var(--ink); color: #fff; border-radius: 10px; }
+.say { display: grid; max-width: 560px; } .say li { display: grid; grid-template-columns: minmax(0, 1fr) 160px 60px; align-items: center; gap: 16px; padding: 7px 0; } .say .top { font-size: 13px; color: var(--muted); } .say b { font-weight: 500; }
+.say code { white-space: nowrap; } .say p { justify-self: start; padding: 8px 14px; border-radius: 14px 14px 4px 14px; background: var(--you-soft); font-size: 15px; line-height: 1.35; }
 
 @media (max-width: 1240px) {
   .steps { grid-template-columns: repeat(3, minmax(0, 1fr)); } .loop { height: auto; margin: -6px 0 0; border: 0; place-items: start; } .loop::before { display: none; } .loop span { padding: 0; translate: none; } .loop span::before { content: "5 → 3: "; font-weight: 600; } .steps li:nth-child(3)::after { display: none; }
@@ -47,6 +48,6 @@
 }
 @media (max-width: 640px) {
   .guide { gap: 44px; } .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .steps li::after { display: none; } .duo h2 { font-size: 22px; } .duo > :not(.both) { font-size: 14px; } .duo .you { margin-right: -24px; } .duo .bot { margin-left: -24px; } .duo .both { font-size: 13px; padding: 4px 9px; }
-  .places { gap: 8px; } .places li { padding: 14px 6px; } .start { grid-template-columns: minmax(0, 1fr); }
+  .places { gap: 8px; } .places li { padding: 14px 6px; } .say li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; } .say small { grid-column: 2; }
   .memory { grid-template-columns: minmax(0, 1fr); gap: 30px; } .memory li + li::before { left: 50%; top: -26px; width: 0; height: 20px; border-top: 0; border-left: 1.6px solid var(--ink); } .memory li + li::after { left: calc(50% - 3.5px); top: -15px; rotate: 135deg; }
 }
